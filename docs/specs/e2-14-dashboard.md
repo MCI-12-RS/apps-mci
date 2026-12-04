@@ -4,7 +4,8 @@
 > - Negócio escrito em 2026-11-24 pelo `product-owner`, sem regras "a confirmar". Atualizado no mesmo dia com as decisões do PO sobre as pendências PO-UX-1 a PO-UX-8 da UX, que viraram os padrões P-DSH-14 a P-DSH-21.
 > - Experiência (UX) escrita em 2026-11-24 pelo `ux-designer`. As perguntas AQ-1 a AQ-10 são do `architect`.
 > - Ficam para o usuário revisar no PR os padrões P-DSH-01 a P-DSH-21 e as perguntas Q-1 a Q-6. Nenhuma bloqueia: cada uma já tem um padrão adotado, e a T9 da UX mostra a tela em cada resposta.
-> - Solução técnica e Tarefas escritas em 2026-11-24 pelo `architect`, só como desenho. As definidas pelo architect (DA-1 a DA-6) ficam para o usuário revisar no PR. Falta só a seção Testes.
+> - Solução técnica e Tarefas escritas em 2026-11-24 pelo `architect`, só como desenho. As definidas pelo architect (DA-1 a DA-6) ficam para o usuário revisar no PR. PRs 1 a 4 em produção (mci-connect#67, #68 e #71).
+> - **Aceite do PO (2026-12-04),** com a rodada do E2.16. A dívida de testes (`e214_01`/`e214_02` e `dashboard-links.spec.ts`) está na linha do E2.16 em Progresso do `docs/migracao.md`.
 > - Usa as definições do E2.02 (acesso, escopo, título, selo e atalho), do E2.05 (data de cadastro), do E2.06 (ranking), do E2.07 (cards de membros), do E2.08 (célula ativa), do E2.09 (pendentes), do E2.10 (cards de células) e do E2.12 (cards de relatórios).
 > - O clique de cada grupo de cards só entra com a lista correspondente em produção (ver [Pontos para o `architect`](#pontos-para-o-architect)).
 >

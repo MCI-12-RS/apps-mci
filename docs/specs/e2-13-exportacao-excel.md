@@ -5,7 +5,8 @@
 > - Experiência (UX) escrita em 2026-11-24 pelo `ux-designer`: telas T1 a T12, padrões P120 a P123 e critérios UX-01 a UX-20. As pendências PO-UX-1 a PO-UX-10 foram resolvidas pelo PO no mesmo dia e viraram os padrões P-EXP-23 a P-EXP-32. As perguntas AQ-1 a AQ-10 são do `architect`.
 > - Ficam para o usuário revisar no PR os padrões P-EXP-01 a P-EXP-32 e as perguntas Q-1 a Q-8. Nenhuma bloqueia: cada uma já tem um padrão adotado.
 > - Depende do E2.01, do E2.02, do E2.05, do E2.06, do E2.08, do E2.09, do E2.11 (retrato do relatório) e do E2.12 (filtros da lista de Relatórios). Entra depois do E2.12.
-> - Q-1, Q-2, Q-4 e Q-7 decididas pelo usuário em 2026-11-28. Solução técnica e Tarefas escritas pelo `architect` no mesmo dia; PR 1 (banco) implementado em `claude/e213-pr1`. Faltam o PR 2 (front) e os Testes.
+> - Q-1, Q-2, Q-4 e Q-7 decididas pelo usuário em 2026-11-28. Solução técnica e Tarefas escritas pelo `architect` no mesmo dia; PR 1 (banco) implementado em `claude/e213-pr1`. PR 2 (front) em produção em 2026-12-04 (mci-connect#70).
+> - **Aceite do PO (2026-12-04),** com a rodada do E2.16. A dívida de testes (E2E UX-01 a UX-19, componentes, aparelhos reais) e as pendências estão na linha do E2.16 em Progresso do `docs/migracao.md`.
 >
 > Slug: `e2-13-exportacao-excel` · Paridade com o legado: sim (REL-14). Regras novas:
 > - permissão própria para exportar;
