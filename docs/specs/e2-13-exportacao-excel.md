@@ -1659,3 +1659,15 @@ _Seção do `qa`._
 
 | RN | Testes | Resultado |
 |---|---|---|
+| RN-01 (permissão, lista de Relatórios, Líder sim e Membro não) | pgTAP `e213_01_export` (1, 2); `e202_05_roles`; Vitest `RoleUx`, `permissions`, `roles`; E2E `portao-senha` UX-32 (14) | passa |
+| RN-03 (semanas, 13 semanas, recusas) | pgTAP `e213_02_cases` (gerado da `report-export-cases.json`); `e213_01_export` (2); Vitest `export.test.ts`, `report-export-cases-sync` | passa |
+| RN-04, RN-05, RN-08, RN-10 (escopo, situação, ordem, excluídos) | pgTAP `e213_01_export` (3), por Rita, Pedro, Carla e Lia com o relógio fixo | passa |
+| RN-06, RN-12 (colunas e dados por situação) | pgTAP `e213_01_export` (3); Vitest `export.test.ts` (`exportRowCells`) | passa |
+| RN-07 (filtros sobre as duas partes) | pgTAP `e213_01_export` (3): Reunião, Tipo, Líder, G12, Célula, busca, Período | passa |
+| RN-09 (planilha, fórmulas como texto, abas) | Vitest `xlsx.test.ts` (zip lido, XML bem formado, `=1+1` inline) e `export.test.ts` | passa |
+| RN-11, RN-13 (evento, sem linhas sem evento, tudo ou nada) | pgTAP `e213_01_export` (4) | passa |
+| RN-14, RN-15 (número da célula, trigger, legado) | pgTAP `e213_01_export` (5); `e208_02_cell_rules` (ordem dos BEFORE) | passa |
+| Volume (13 semanas, igreja toda) | `supabase/tests/volume/e213_volume.psql`: 18.716 linhas em 0,83 s (meta 5 s), G12 8.673 em 0,41 s | passa |
+| E2E UX-01 a UX-19 da exportação | não escritos (`e2e/e213-*.spec.ts`) | pendente |
+
+Rodada final da fase 2 (2026-12-04): Vitest 190 arquivos, 2.700+ testes; pgTAP 73 arquivos, 6.081 testes; Playwright 560 de 571 (8 puladas, 3 falhas: UX-13 e UX-19 de `excluidos-membros`, axe de `sign-in`).
