@@ -2015,6 +2015,13 @@ Na `mci-connect`, branch `claude/e214-pr2` (commits `c92bf3e` e `6516d04`), **co
 - **Conferido:** `tsc` sem erro; `npm run build` verde, com o Recharts só no pedaço do `CellEvolutionChart`; `npm run lint` com os mesmos 3 erros e 8 avisos da `main` (shadcn e `tailwind.config.ts`), nenhum nos arquivos do passo; nenhum `orange-`, `blue-`, `pink-`, `red-`, hex, `destructive`, `ui/chart` nem `recharts` no Dashboard; nenhuma gravação usa só `invalidateQueries` para `["dashboard"]` e ninguém usa `resetQueries` (as gravações da tabela [Atualização](#atualização-rn-17) já chamam as funções do passo delas).
 - **Escritos, não rodados** (política de 2026-11-28): Vitest de `cards`, `section-state`, `links`, `return-position` e `week`; `use-dashboard.test.tsx` e `Dashboard.test.tsx` reescritos; `e2e/dashboard.spec.ts` com as duas RPCs, os títulos e os cards com zero. Ficam para a rodada final: rodar tudo isso; os testes das tarefas 7 e 10 (UX-04 a UX-06, o observador do DOM do UX-11, o axe, o `dashboard-links.spec.ts` e a igualdade da RN-13 por persona); o `e214_02` sem `skip`; a revisão de UI das tarefas 6 e 9.
 
+### Implementação do PR 4 (2026-12-04)
+Na `mci-connect`, branch `claude/e214-pr4` (commit `3b1dade`), tarefa 13, depois do promote do PR 2.
+- **Arquivos:** migration `20261207100000_e214_02_drop_cells_by_type.sql` (a guarda e o `DROP FUNCTION IF EXISTS` da [Limpeza](#limpeza-migration-2-pr-4), idempotente); `types.ts` sem o bloco `dashboard_cells_by_type`, tirado à mão (sem stack local para regerar; o resto ficou igual); pgTAP `e108_pr3` (plan 209 → 199), `e108_pr5` (129 → 128), `e201_04` (148), `e201_05` (126), `e202_01` (180), `e202_05` (107) e `e210_01` (149). Nenhum arquivo de `src/` ou `e2e/` chamava a função.
+- **pgTAP:** as asserções de privilégio, contrato e acesso da função saíram; as que provavam contagem por tipo passaram para `cells_evangelistic`, `cells_discipleship` e `cells_macrocell` do `dashboard_summary`, só com as ativas (na `e108_pr3`, P3 passa de 4/9/2 com a inativa para 9/3/2; a `lists_parity` compara com `cells` ativas sob RLS; a `e210_01` compara cada tipo com a `cells_list_count(_types, _is_active => true)`). A `e108_pr3` ganhou a asserção de que a função não existe mais.
+- **Desvio:** a `p1_before` da `e108_pr3` tinha 13 colunas e recebia `SELECT *` do `dashboard_summary`, que tem 19 desde o PR 1 (o INSERT falharia); ganhou as seis colunas no fim, e a diferença por tipo do volume sai dela.
+- **Não rodado** (política de 2026-11-28): a migration e os pgTAP. Na rodada final, conferir que a guarda passa (nenhuma função de `public`/`private` cita o nome), os `plan()` novos e os valores esperados com só as ativas; `tsc` e `npm run build` passaram.
+
 ## Tarefas
 _Seção do `architect`._
 
