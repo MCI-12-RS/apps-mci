@@ -1622,6 +1622,21 @@ Branch `claude/e213-pr1` do `mci-connect` (`aad9ac5`), tarefas 1 a 4, sem PR abe
 - **Desvios do desenho:** nenhum. O nome da RPC é `cell_reports_export`, ao lado da `cell_reports_list`.
 - **Ficou para a rodada final** (tarefa 9): o pgTAP `e213_*`, os pgTAP que conferem a ordem dos triggers de `cells` (`e208_02`, `e4_*`: entra o `zx_keep_cell_code`) e os que contam as permissões da Líder (`e202_*`; a Líder passa de 13 para 14, e o "13 permissões" do UX-15 fica desatualizado), a sincronia da `report-export-cases.json` e o volume.
 
+### Implementação do PR 2 (2026-12-04)
+Branch `claude/e213-pr2` do `mci-connect` (`8f6fe98`, sobre `b800fcf`), tarefas 5 a 8, sem PR aberto. Pela política do usuário, sem testes nem revisões (nem a de UI).
+- **Gravador (T5):** `src/lib/xlsx/workbook.ts` (puro: as partes do pacote, *inline strings*, estilos inteiro, moeda e data/hora, painel congelado, `autoFilter` com o `_xlnm._FilterDatabase`, larguras até 40, `wrapText`, primeira aba ativa) e `write.ts` (o `fflate` por `import()`, num pedaço à parte de cerca de 9 KB no build). Sem `index.ts`.
+- **Regra pura (T5):** `src/lib/cell-reports/export.ts` (`exportWeeks`, `toCellReportsExportArgs`, `exportFilterTexts`, `parseExportResponse`/`readExportRow`, `exportSheets`, `exportFileName`) e `export-texts.ts` (textos da tela e da planilha; `weekRangeText`, também usado pela Auditoria).
+- **Tela (T6):** `src/hooks/use-cell-reports-export.ts` e `src/components/cell-reports/export/` (`CellReportsExport`, `ExportDialog`, `ExportResult`), na linha do total de `CellReports.tsx`. O componente fica montado sem a permissão, para o aviso seguir aberto depois da recusa (AQ-7); só o botão e a região somem.
+- **Acesso e Funções (T7):** `REPORTS_LIST_PERMISSIONS` (a mesma lista do `MENU_RULES`), `permissionsGrantReportsList`, `canSeeReportsList`, `canExportReports` e `exportNeedsReportsList` em `access.ts`; o aviso do P121 no `RoleForm`, com o texto em `ROLE_TEXTS`.
+- **Auditoria (T8):** `src/lib/audit/export-events.ts` (por `action = 'export'`, lendo `metadata`), a segunda linha em `eventSecondLine` e "Semanas", "Filtros" e "Linhas" no `AuditEventSheet`; textos em `AUDIT_TEXTS.exportEvent`.
+- **Conferência manual**, sem arquivo de teste: os casos de semanas da `report-export-cases.json` batem com o `exportWeeks`; uma planilha de três linhas abriu no openpyxl e no LibreOffice, com o painel, o filtro, os formatos e "=1+1" como texto.
+- `tsc` e build verdes. O lint tem os 3 erros que já existem na `main`.
+- **Desvios do desenho:**
+  - aba "Informações" em rótulo e valor: "Gerada por" | nome, "Gerada em" | "24/11/2026 às 21:00 (horário de Brasília)"; o rótulo de "Filtros" e o de "Situação" só na primeira das linhas deles; a frase "A planilha tem só o que {Nome} vê no sistema." na coluna do valor, sem rótulo;
+  - o `Skeleton` do total na primeira carga vale para todos, e não só para quem exporta;
+  - o "Baixar planilha" da AQ-4 não foi feito: depende da conferência nos aparelhos.
+- **Ficou para a rodada final** (tarefa 9): o Vitest (gravador, `export.ts`, sincronia da `report-export-cases.json` com o `exportWeeks` e dos textos com `filter-texts.ts`), os E2E UX-01 a UX-19, a revisão de UI do passo, os aparelhos reais (AQ-4, UX-14) e o volume.
+
 ## Tarefas
 _Seção do `architect`. Política do usuário (2026-11-28): até o fim da fase 2, sem testes nem revisões. A tarefa 9 é da rodada final._
 
