@@ -1,6 +1,6 @@
 # Eventos e inscrições
 
-> Status: Negócio e UX escritos (implementação depois da fase 7, D-EVT-1). Slug: `eventos` · Paridade com o legado: não
+> Status: Negócio, UX, Solução técnica e Tarefas escritos (implementação depois da fase 7, D-EVT-1). Slug: `eventos` · Paridade com o legado: não
 > Pendência: só a P-EVT-22 (taxa no dízimo e na oferta), que não afeta Eventos.
 
 ## Negócio
@@ -196,10 +196,155 @@ Foco no `h1` ao entrar no passo e no botão que abriu ao fechar `Sheet` ou diál
 **Ao `architect`:** PDF no servidor; Checkout em redirecionamento com `back_urls` em `/church-events/pay/:paymentId`; elegibilidade e motivo por edição vindos do servidor; validação e armazenamento da imagem; idempotência pelo id gerado ao abrir o fluxo.
 
 ## Solução técnica
-_Seção do `architect`. Ainda não escrita._
+_Seção do `architect`, 2026-12-05. Só o desenho (D-EVT-1). Padrões pelo ID: E1.08 (views *definer*), E2.01 (DEL, "Pontos de extensão"), E2.02 (escopo), E2.03 (portão), E2.04 (regras de membro), E2.05 (Auditoria), E2.06 (hierarquia), E2.11 (RPC idempotente). Decisões marcadas **DT-EVT-n**; onde depende de resposta do usuário, "Q-n" (relatório do `architect`, 2026-12-05)._
+
+### Nomes
+**DT-EVT-01.** Prefixo `church_event` em tudo da feature (`events`, `events_view`, `event_action`, `event_entity` e `/events` são da Auditoria); pagamento genérico, `payment*`/`receipt*`.
+- Tabelas: `church_events`, `church_event_editions`, `church_event_registrations`, `payments`, `payment_charges`, `receipts`; em `private`: `payment_fee_rules`, `receipt_counters`, `church_event_probe_throttle`.
+- Enums: `church_event_predefined` (`uvida`, `encontro`, `destino`, nessa ordem), `church_event_audience` (`men`, `women`, `youth`, `church`, `church_and_guests`), `church_event_registration_status` (`pending_payment`, `confirmed`, `expired`, `cancelled`), `church_event_registration_kind` (`self`, `other`), `church_event_cell_status` (`not_informed`, `confirmed`, `not_confirmed`), `church_event_edition_situation` (`open`, `soon`, `sold_out`, `closed`, `cancelled`), `church_event_block`, `payment_purpose` (`church_event_registration`, `g12_resource`, `g12_cafe`, `tithe`, `offering`), `payment_method` (`pix`, `credit_card`), `payment_status` (`open`, `approved`, `refunded`, `closed`), `payment_charge_status` (`created`, `pending`, `in_process`, `approved`, `rejected`, `cancelled`, `expired`, `refunded`, `charged_back`), `receipt_kind` (`INS`, `REC`, `CAF`).
+- `event_entity` + `church_event`, `church_event_edition`, `church_event_registration`, `payment`; `permission_action` + `manage_events`.
+- Front: `src/lib/church-events/`, `src/lib/payments/`, `src/components/{church-events,payments}/`, `src/pages/ChurchEvents*.tsx`, hooks `use-church-event-*`/`use-payment-*`, chaves `["church_events", …]`/`["payments", …]`. Bucket `church-event-images`.
+
+### Potencial membro (D-EVT-4, RN-14, RN-15, RN-19)
+- `members.is_prospect boolean NOT NULL DEFAULT false`, não sensível: `GRANT SELECT (is_prospect)` na mesma migration e entrada em `private.audit_fields` nos quatro lugares do E2.05.
+- **DT-EVT-02.** `CHECK members_prospect_check` (vale em `replica`): `leader_id`, `spouse_id`, `auth_user_id` e `role_id` nulos, `NOT is_pastor`, `has_leadership = false` (situação "sem liderança"), `cpf` e `birth_date` preenchidos; o resto do E2.04 vale igual. Trigger `aa_protect_prospect_flag`: 42501 para `is_prospect = true` no INSERT ou troca da marca fora de `postgres`/`service_role` (só RPC *definer*). A conversão (Consolidação ou Q-1) só desliga a marca; id e histórico ficam.
+- Os triggers do E2.01 recusam (`prospect_not_allowed`) apontar para ele: líder e cônjuge, pessoas da célula, participante.
+- **DT-EVT-03.** Sai na raiz: `NOT m.is_prospect` no predicado de membro visível das três formas do E2.02 (view, política, `viewer_sees_member`), em `viewer_ministry_member_ids`/`viewer_scope_contains_any` (inclusive `view_all_church`) e na `members_deleted_view`. `members_list`, seletores, Dashboard, `cell_links`, `ministry_tree_nodes` e exportação leem da `members_view` ou de células e relatórios, onde ele não entra: herdam. No E2.06 é um topo sem liderança com totais zero, sem ninguém abaixo.
+- Criado só por `private.church_event_materialize_person`, na confirmação, com os triggers do E2.04. A `sign_in_attempt` acha o CPF sem conta e responde `invalid`. `private.prospect_problems()` (vínculo proibido, marca sem inscrição confirmada) precisa voltar vazia.
+- **DT-EVT-04.** Autor sem sessão (webhook): `private.current_actor()` lê `mci.actor_member_id` (`set_config` local) só no ramo de sistema; pela API não tem efeito. O potencial membro criado leva o inscritor como autor.
+- **DT-EVT-05.** CPF que surgiu antes da confirmação liga a inscrição ao cadastro; celular em uso fica só na inscrição; CPF agora de excluído confirma sem cadastro e vai para `prospect_problems()`.
+
+### Modelo
+**DT-EVT-06.** Tabelas com RLS sem políticas e `REVOKE ALL … FROM PUBLIC, anon, authenticated`; leitura por views *definer* e RPCs com o portão; escrita só por RPC *definer* (`SET search_path = public`, `app_error` com `field`).
+- `church_events`: `predefined_key` (único), `title`, `description`, `image_path`, autoria (E2.05), `deleted_*`. Os três semeados; trigger: pré-definido não muda título nem chave e não é excluído.
+- `church_event_editions`: `event_id`, `label`, `starts_at`, `location`, `audience`, `price numeric(10,2)` (0 a 99.999,99), `capacity` (nulo ou > 0), `registration_deadline` (≤ `starts_at`), `school_id` (FK no EVT.06), `cancelled_*`, autoria, `deleted_*`. Evento criado: uma edição só, gravada junto.
+- `church_event_registrations` (**DT-EVT-07**, retrato do inscrito): `id` (do front, ao abrir o fluxo), `edition_id`, `kind`, `registered_by`, `member_id` (nulo até materializar), `person_name`, `person_gender`, `person_birth_date`, `person_cpf` (dígitos), `person_mobile`, endereço, `ministry_g12_id` (nulo = convidado), `cell_status`, `cell_id`, `cell_leader_id` e o endereço digitado, `authorized_at`, `guardian_declared`, `status`, `price` (congelado), `expires_at`, `confirmed_at`, `cancelled_*`, `refund_confirmed`, autoria, `deleted_*`. Únicos parciais `WHERE status IN ('pending_payment','confirmed') AND deleted_at IS NULL` em `(edition_id, person_cpf)` e `(edition_id, member_id)` (RN-16); índices em `(edition_id, status)`, `registered_by`, `member_id`, `expires_at` (aguardando).
+- `payments` (nunca excluído): `purpose`, `registration_id` (único, `CHECK` com `purpose`; as compras ganham FKs próprias), `payer_member_id`, `payer_cpf`, `base_amount`, `allows_installments` (gerada: compra ou inscrição com base > 40,00), `status`, `method`, `installments`, `fee_amount`, `charged_amount`, `paid_total`, `approved_charge_id`, `approved_at`, `refund_required`, `refunded_*`.
+- `payment_charges`: `id` (= `external_reference` e chave de idempotência), `payment_id`, `method`, `max_installments`, `fee_amount`, `charge_amount`, `provider_payment_id` (único), `provider_preference_id`, `status`, `status_detail`, `pix_code`, `pix_expires_at`, `checkout_url`. Até 5 por pagamento (Q-2).
+- `receipts`: `number` (único), `kind`, `year`, `seq`, `registration_id` (único), `payment_id` (nulo no gratuito), `amount_paid`, `method_label`, `issued_at`. **DT-EVT-15.** `private.receipt_counters(kind, year, last_seq)` com `UPDATE … RETURNING` na transação da confirmação: sem lacuna nem reuso; ano da confirmação em Brasília. PDF sob demanda.
+- `private.payment_fee_rules` (`purpose` nulo = todas, `method`, `installments`, `percent`, `fixed`, `buyer_coefficient`, `fee_mode` `add`/`absorb`, `valid_from`), por migration (Q-3); o `fee_mode` resolve a P-EVT-22 como configuração.
+
+### Contratos
+**Leitura** (todo logado, salvo indicação):
+- `church_events_view`; `church_event_editions_view` com `situation`, `occupied`, `remaining`, `required_schools` e, de quem consulta, `self_block`, `self_registration_id`, `self_registration_status`, `self_payment_id`.
+- `church_events_list(_section 'current'|'closed', _offset, _limit)`: pré-definidos na ordem do enum, depois criados por data; `closed` = encerrados há até 30 dias.
+- `church_event_registrations_view`: o gestor vê todas; os demais, as que fizeram ou que são para eles (RN-25). Nome: cadastro atual (com `person_deleted`) para o gestor e o próprio; o digitado para o inscritor de terceiro com cadastro (RN-13). CPF, nascimento, celular e endereço só com `view_sensitive_data`. `receipts_view` com a mesma visibilidade.
+- `church_event_registrations_list`/`_count(_edition_id, _status, _cell_status, _search, _offset, _limit)` (gestor, SQL estático) e `my_church_event_registrations`/`_count`.
+- `payment_quote(_payment_id)` (o total de cada meio e parcela) e `payment_status(_payment_id)` (pagador e gestor; só banco, para a consulta periódica).
+- `church_event_ministry_options()` (casais G12, só nomes) e `church_event_cell_leader_options(_search, _offset, _limit)` (líderes de células ativas, id e nome).
+
+**Escrita:**
+- `church_event_save(_id, _event, _expected_updated_at)` (evento criado e a sua edição, ou só a descrição do pré-definido) e `church_event_edition_save` (pré-definido: descrição antes da primeira, rótulo com outra aberta, `capacity_below_occupied`). Os dois só com `manage_events`.
+- `church_event_edition_cancel`, `delete_church_event`, `delete_church_event_edition` e `restore_*`, no molde do E2.01, com `has_active_registrations` (Q-7).
+- `church_event_person_check(_edition_id, _cpf)`: só um código (`new`, `existing`, `self`, `deleted_cpf`, `already_registered`, `pending_resume` ou motivo).
+- `church_event_cell_check(_leader_id, _street, _neighborhood, _number)`: `confirmed`, `not_found` ou `number_required`, por `search_normalize` nas células ativas do líder.
+- `church_event_register(_registration_id, _edition_id, _kind, _person, _cell, _declarations)` → `{result: created|replayed|resumed, registration_id, status, payment_id, receipt_number}`.
+  - `self`: lê o cadastro e recusa `profile_incomplete` com os campos (RN-09). **DT-EVT-08.** "Minha inscrição" salva o cadastro antes, pelo PATCH existente (`use-member-save`, RLS de `edit_own_data`, E2.04); nenhum caminho novo de escrita em `members` pela API.
+  - `other`: funções do E2.04, resolução do CPF, a conferência da célula refeita e as declarações (menor de 18 anos pela data de hoje).
+  - Depois, elegibilidade, vaga e unicidade; cria o pagamento aberto ou, no gratuito, confirma.
+- `church_event_registration_cancel(_id, _refund_confirmed)`: o inscritor cancela a que aguarda; o gestor, qualquer uma (confirmada paga exige o estorno marcado).
+- `payment_charge_prepare(_payment_id, _charge_id, _method, _payer_cpf)` (pagador): calcula, grava a cobrança `created` (idempotente) e estende `expires_at` (Q-2). Só `service_role`: `payment_charge_attach`, `payment_apply_provider_update`, `payment_charges_to_sync`.
+- Internas: `private.church_event_confirm` (trava a edição, reconfere a vaga se veio de expirada, materializa, numera) e `private.church_event_expire_due()` (`pg_cron` a cada minuto, `SKIP LOCKED`, expira também no início da edição).
+
+**DT-EVT-09. Elegibilidade:** regra pura `private.church_event_block_rule(…)` com o primeiro motivo de `church_event_block`: `edition_cancelled`, `deadline_passed`, `sold_out`, `audience_men`, `audience_women`, `audience_youth` (anos completos na data local de `starts_at`, de 14 a 35), `audience_church` (potencial membro ou CPF novo), `prerequisite_missing`. A view a usa para quem consulta; a `church_event_register`, para tudo. A tabela de casos `church-event-block-cases.json` alimenta o pgTAP e o Vitest (`src/lib/church-events/eligibility.ts`).
+
+**DT-EVT-10. Concorrência:**
+- Ordem das travas: edição `FOR UPDATE` → inscrição → pagamento → cobrança → trava por CPF do E2.04 → `members:leader-tree`.
+- A vaga é contada sob a trava da edição, e a unicidade fica nos índices parciais.
+- A materialização procura o CPF de novo sob a trava.
+- Idempotência: `ON CONFLICT (id)` + comparação (`replayed`/`attempt_already_used`); cobrança pelo id do clique; aviso pelo estado.
+
+**DT-EVT-11. Sondagem:** `private.church_event_probe_throttle` por inscritor: 20 consultas de CPF por hora (os envios de "Outra pessoa" contam) e 10 de célula a cada 15 min; acima disso, `too_many_attempts` com os minutos (Q-11).
+
+### Pagamento (D-EVT-3, RN-21 a RN-24)
+- **Comum:** as três tabelas, `payment_quote`, `payment_status`, as Edge Functions e `PaymentPage` em `/church-events/pay/:paymentId`, que recebe a finalidade. Ficam para as features futuras as RPCs que criam compra, dízimo e oferta, as FKs delas e o menu.
+- **DT-EVT-12.** Taxa só no banco: `charge = round((base + fixed) / (1 − percent), 2)` em `add`. Os juros das parcelas são estimados por `buyer_coefficient` e cobrados pelo provedor; a confirmação confere `transaction_amount` = `charge_amount`, e `paid_total` é informativo.
+- **DT-EVT-13.** Pix pela API de pagamentos (QR na tela, `date_of_expiration` de 30 min no provedor); cartão pelo Checkout Pro em redirecionamento (`back_urls`/`auto_return`, só crédito, `installments` 1 ou até 3, `expiration_date_to`). E-mail do pagador: o do cadastro ou `MP_FALLBACK_PAYER_EMAIL` (Q-4).
+- **Edge Functions** (JWT e permissão antes da chave secreta; segredos `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `MP_API_BASE`, `MP_FALLBACK_PAYER_EMAIL` e `APP_BASE_URL` só nas Functions):
+  - `payment-checkout`: `prepare` com a sessão de quem chama → provedor com `X-Idempotency-Key` → `attach`.
+  - `payment-webhook` (`verify_jwt = false`): `x-signature` (HMAC de `id`/`request-id`/`ts`, janela de 5 min); 401 se inválida, 200 se válida.
+  - `payment-sync`: "Atualizar agora" e o cancelamento no provedor (decisão 4 da UX), com JWT. Pela chave do Vault, o `pg_cron` + `pg_net` chama a cada 5 min para reconciliar.
+  - `payment-receipt`: PDF (pdf-lib) da `receipts_view` lida com a sessão de quem chama.
+  - `church-event-image`.
+- **DT-EVT-14.** O aviso só dispara a leitura do pagamento no provedor (nunca o corpo); `payment_apply_provider_update` é idempotente. Pagamento tardio (RN-17): na expirada, confirma se há vaga e nenhuma outra inscrição ativa da pessoa, senão `refund_required`; na cancelada ou em cobrança aprovada em dobro, `refund_required` sem reativar; estorno ou *chargeback* de confirmada, `payment_problem` para o gestor.
+
+### Imagem e permissão
+- **DT-EVT-16.** Bucket `church-event-images`: leitura pública, 2 MB, JPEG/PNG/WebP, sem escrita para `authenticated`. Só a `church-event-image` grava: JWT e `manage_events`, medidas lidas no cabeçalho, 16:9 ± 1% e mínimo de 1280×720, caminho `<event_id>/<uuid>.<ext>`. A `church_event_save` só aceita esse formato. O bucket fica no `config.toml` e no "Deploy: banco" (Storage API), nunca em migration (a stack local roda sem `storage-api`). Órfãos com mais de 24 h são apagados pelo job.
+- **DT-EVT-17.** Na migration 2, `manage_events` entra em `active_permissions()` e no catálogo do front. "Criador de eventos" (não padrão, não `is_system`) é um retrato das permissões da Líder na migration mais `manage_events`; a padrão continua única. As pessoas são atribuídas pela tela de Funções.
+- **DT-EVT-18.** Auditoria pelos triggers do E2.05 (não por `_log_event`), com as cobranças dentro do evento do pagamento; CPF e nascimento com `show_values = false`.
+- **DT-EVT-19.** Adaptador único do provedor com base configurável; os E2E usam um *stub* local, e as credenciais de teste nunca vão para o repositório.
+- **DT-EVT-20.** Escolas (EVT.06, depois do PR 1 de Escolas): FK `school_id`, `prerequisite_missing` pelas certificações e a `church_event_school_candidates_view` (inscritos confirmados da edição ligada, com `is_prospect`, `is_active` e `person_deleted`), só para `manage_schools`, de onde sai a matrícula (ESC-11).
+
+### Onde cada regra é imposta
+| RN | Banco | UI |
+|---|---|---|
+| 01, 03, 04 | `church_events_list`, trigger dos pré-definidos, RPCs de gestão | menu, cards |
+| 02 | `manage_events` em toda RPC de gestão e nas views | botões, rota |
+| 05 | `church-event-image`, bucket | conferência prévia |
+| 06, 07, 20 | DT-EVT-09 e DT-EVT-10 na `church_event_register` | `self_block` |
+| 08, 09 | PATCH (E2.04, `edit_own_data`); `profile_incomplete` | formulário |
+| 10–13, 18 | `church_event_register`, `_person_check`, `_cell_check`, DT-EVT-11 | passos, `Alert` |
+| 14, 15, 19 | DT-EVT-02 a 05 | — |
+| 16, 17 | índices, job, confirmação | retomar |
+| 21–24 | DT-EVT-12 a 15 | `PaymentPage` |
+| 25, 26 | views e listas | telas |
+| 27 | sem DELETE, `delete_*`/`restore_*`, FKs `NO ACTION` | bloqueio |
+| 28 | DT-EVT-18 | `Events.tsx` |
+
+### Riscos
+1. **Uma consulta nova conta o potencial membro.** pgTAP de inventário pelo catálogo e teste de diferença (Testes).
+2. **O desenho de Escolas (2026-11-22) não prevê o potencial membro nem o E2.05.** Revisá-lo antes de implementar.
+3. **Aviso perdido, pago sem vaga ou pago em dobro.** Reconciliação, aplicação idempotente e `refund_required` com o estorno registrado.
+4. **CPF do potencial membro barra o cadastro em Membros** (`value_in_use`). Q-1.
+5. **Sondagem de CPF ou de célula.** DT-EVT-11, Auditoria.
+6. **Mudança de taxa ou da API do provedor.** Tabela por migration, adaptador único.
+7. **Stack local sem Storage e sem `pg_net`.** O PR 3 sobe a pista com `storage-api` e testa no *stub*.
+8. **LGPD de terceiros e de menores.** Declaração gravada, máscara e anonimização das inscrições nunca confirmadas (Q-9).
+
+### Implantação
+- PRs 1 e 2: merge e "Deploy: banco", sem efeito no front.
+- PR 3: o usuário põe os segredos e a URL do webhook no painel, as funções entram em `EDGE_FUNCTIONS` e roda o "Deploy: banco".
+- PR 4: promote.
+- *Rollback*: promote do commit anterior.
 
 ## Tarefas
-_Seção do `architect`._
+_Seção do `architect`._ A pista A fica com os PRs de banco, em ordem. A pista B faz o PR 4 em paralelo ao PR 3. O `code-reviewer` não está listado. Tudo depende da fase 7.
+
+| PR | # | Resp. | Entrega | RNs | Depende de |
+|---|---|---|---|---|---|
+| EVT.01 · PR 1 banco | 1 | backend | `<ts>_evt01_enums.sql`: `manage_events` e `event_entity` | 02, 28 | fase 7 |
+| | 2 | backend | `<ts>_evt02_prospect.sql`: DT-EVT-02 a 04, predicados, `prospect_problems()`, `active_permissions()`, "Criador de eventos", `audit_fields` nos quatro lugares; `types.ts` | 02, 14, 15, 19 | 1 |
+| | 3 | qa | pgTAP de inventário, diferença, escopo por persona, função semeada | 14, 15 | 2 |
+| EVT.02 · PR 2 banco | 4 | backend | `<ts>_evt03_schema.sql`: tabelas, índices, pré-definidos, triggers do E2.05, contadores, taxas | 03, 04, 16, 24, 27, 28 | 3 |
+| | 5 | backend | `<ts>_evt04_read.sql`: views, listas, DT-EVT-09 e tabela de casos | 01, 06, 07, 25, 26 | 4 |
+| | 6 | backend | `<ts>_evt05_write.sql`: RPCs de escrita e de pagamento, conferências, confirmação, job; `types.ts` | 02–24, 27 | 5 |
+| | 7 | qa | pgTAP por RN, concorrência e volume (5 mil inscrições numa edição) | todas | 6 |
+| EVT.03 · PR 3 Edge | 8 | backend | as cinco funções, adaptador e *stub*, bucket no `config.toml` e no workflow, `<ts>_evt06_sync_job.sql`, `EDGE_FUNCTIONS` | 05, 17, 21–23 | 7 |
+| | 9 | qa | testes Deno (assinatura, idempotência, valores, imagem) | 05, 21–23 | 8 |
+| EVT.04 · PR 4 front (um PR) | 10 | frontend | catálogo e menu, rotas (`mine` e `pay/:paymentId` antes de `:eventId`), "registro(s)" e rótulos na Auditoria, `src/lib/church-events/*` e `src/lib/payments/*` | 01, 02, 28 | 6 (paralelo a 8) |
+| | 11 | frontend | Eventos, página do evento, gestão com imagem, Inscritos | 01–07, 26, 27 | 10 |
+| | 12 | frontend | `FlowStepper`, Minha inscrição, Outra pessoa, `PaymentPage`, conclusão, `ReceiptView`, Minhas inscrições | 08–25 | 11, 8 |
+| | 13 | qa + ux | suíte inteira, axe, revisão de UI (UX-EVT-01 a 15) | todas | 12 |
+| EVT.05 · PR 5 (se Q-1) | 14 | back + front | conversão no "Novo membro" (`prospect_match`, `convert_prospect_to_member`, `create-user-admin`, `MemberForm`) | 14 | 7 |
+| EVT.06 · PR 6 banco, PR 7 front | 15 | backend | `<ts>_evt07_schools.sql` (DT-EVT-20) | 03, 07, 20 | 7, PR 1 de Escolas |
+| | 16 | frontend | "Escola ligada" e o motivo do pré-requisito | 03, 07 | 15, 13 |
 
 ## Testes
-_Seção do `qa`._
+_Plano do `architect` (2026-12-05); o `qa` preenche os resultados, uma linha por PR._
+
+| RN | Testes |
+|---|---|
+| 14, 15 | pgTAP `evt01_prospect_inventory`: com um potencial membro na massa, varre pelo catálogo **todas** as views do `public` (`to_jsonb(v)::text` com o id) como Administrador, Líder e Membro; só as de inscrição e comprovante podem mostrá-lo (lista fechada; view nova entra sozinha). Diferença antes e depois de inserir: `dashboard_*`, `members_list_count`, `cells_list_count`, `ministry_tree_nodes`; `member_hierarchy_drift()` e `prospect_problems()` vazias; `CHECK`, marca protegida e vínculos proibidos. |
+| 02 | 42501 sem `manage_events` em toda RPC de gestão; Administrador e "Criador de eventos" com a permissão; uma só padrão |
+| 06, 07 | `church-event-block-cases.json` (sexo; 14 e 35 anos e 36 no dia do início; prazo; vaga; cancelada; Igreja × potencial membro; pré-requisito) no pgTAP e no Vitest |
+| 07, 16 | concorrência com duas conexões: última vaga; mesmo CPF novo; confirmação × job × cancelamento; mesmo CPF novo confirmado em duas edições (um cadastro) |
+| 08, 09 | E2E: recusa do E2.04 no campo; sem `edit_own_data`, só leitura; cadastro incompleto |
+| 12, 13 | só o código, sem dado; `too_many_attempts`; CPF próprio, de excluído e já inscrito |
+| 14, 17 | expirada não cria cadastro; confirmada cria sem conta e "sem liderança"; gratuito confirma com `INS-` |
+| 21 | `payment_quote`: R$ 40,00 sem parcela, R$ 40,01 até 3; dízimo e oferta sem parcela; fórmula da taxa |
+| 22 | webhook: assinatura inválida 401; aviso repetido = um comprovante; total divergente não confirma; tardio com e sem vaga; cobrança em dobro |
+| 24 | numeração sem lacuna nem reuso com concorrência e rollback; virada de ano em Brasília |
+| 25, 26 | visibilidade por persona; CPF só com `view_sensitive_data`; nome digitado para o inscritor de terceiro |
+| 27, 28 | sem DELETE; bloqueio com inscrição ativa; Auditoria com o autor (inscritor no potencial membro criado pelo webhook) |
+| 05 | Deno: proporção, tamanho, tipo e mínimo; caminho fora do formato recusado |
+| UX | E2E em 360 e 1280 px, axe nos dois temas, fluxos pagos no *stub* (Pix, cartão com retorno, recusado, expirado, sem conexão sem duplicar) |
