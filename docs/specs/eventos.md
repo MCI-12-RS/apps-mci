@@ -185,13 +185,13 @@ Foco no `h1` ao entrar no passo e no botão que abriu ao fechar `Sheet` ou diál
 - **UX-EVT-14** Toda tela tem `Skeleton`, vazio com próxima ação, erro com "Tentar de novo" e queda de conexão sem perder dados nem duplicar inscrição ou cobrança.
 - **UX-EVT-15** Contraste de 4,5:1 (texto) e 3:1 (bordas e ícones) nos dois temas, inclusive a cor de destaque; nenhum estado só por cor.
 
-### Dúvidas de negócio (com recomendação)
-1. **Esgotado e encerrado**: a RN-01 lista só criados abertos. Recomendo mostrar criados esgotados e, por 30 dias após o evento, os encerrados (seção recolhida).
-2. **Contato para cancelar confirmada e CPF excluído**: recomendo "procure a secretaria da igreja", sem telefone.
-3. **Inscrição gratuita**: recomendo comprovante `INS-` com "Gratuito (R$ 0,00)", sem pagamento.
-4. **Cancelar "Aguardando" com Pix gerado**: recomendo cancelar a cobrança no Mercado Pago junto.
-5. **Dízimo e oferta**: falta a entrada no menu (e a taxa, P-EVT-22).
-6. **Descrição dos pré-definidos**: recomendo obrigatória antes da primeira edição.
+### Decisões de negócio da UX (aprovadas pelo usuário em 2026-12-05)
+1. **Esgotado e encerrado:** os criados esgotados aparecem; os encerrados ficam numa seção recolhida por 30 dias depois do evento. Os pré-definidos aparecem sempre.
+2. **Contato:** cancelar inscrição confirmada e CPF de cadastro excluído mostram "procure a secretaria da igreja", sem telefone.
+3. **Inscrição gratuita:** comprovante `INS-` com "Gratuito (R$ 0,00)", sem a tela de pagamento.
+4. **Cancelar "Aguardando" com Pix gerado:** a cobrança no Mercado Pago é cancelada junto.
+5. **Dízimo e oferta:** a entrada no menu fica para a feature própria; aqui só o componente de pagamento comum (a taxa segue na P-EVT-22).
+6. **Descrição dos pré-definidos:** obrigatória antes da primeira edição.
 
 **Ao `architect`:** PDF no servidor; Checkout em redirecionamento com `back_urls` em `/church-events/pay/:paymentId`; elegibilidade e motivo por edição vindos do servidor; validação e armazenamento da imagem; idempotência pelo id gerado ao abrir o fluxo.
 
