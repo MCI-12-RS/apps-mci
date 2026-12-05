@@ -329,7 +329,7 @@ Implementação em `20261202100000_e3_01_legacy_credentials.sql` e `202612021001
 Implementação em `claude/e3-pr2` do `mci-connect` (tarefas 8 a 10).
 - **PR2-1. "Geral" espera o card na primeira carga.** Para a seção entrar junto com os cards de "Geral" (UX-06), "Geral" fica em carregamento até a primeira resposta da `dashboard_first_access` (só para quem tem `view_all_church`), e só antes de mostrar números pela primeira vez (a permissão que chega no meio da sessão não esconde "Geral"); "Esta semana" não espera. Depois, cada consulta segue sozinha.
 - **PR2-2. Recusa 42501 do card** some a seção sem aviso e não vira o acesso negado do Dashboard (DT-09).
-- **PR2-3. Auditoria:** a informação da RN-13 a e c é o campo "Senha" = "Senha do sistema antigo" no painel (depois do Motivo) e a parte "Senha do sistema antigo" na segunda linha ("Login realizado": só ela; falha: "{Motivo} · Senha do sistema antigo · {Cadastro}"). `credential: 'account'` é aceito pelo *type guard* e não aparece.
+- **PR2-3. Auditoria:** a informação da RN-13 a e c é o campo "Senha usada" = "Senha do sistema antigo" (rótulo da revisão de UI, para não repetir "Senha" logo abaixo do "Motivo: Senha incorreta") no painel (depois do Motivo) e a parte "Senha do sistema antigo" na segunda linha ("Login realizado": só ela; falha: "{Motivo} · Senha do sistema antigo · {Cadastro}"). `credential: 'account'` é aceito pelo *type guard* e não aparece.
 - **PR2-4.** A chave `["dashboard", "first_access"]` já está na raiz `["dashboard"]` do `refreshAfterMemberWrite`; a `usePasswordReset` a invalida no sucesso. A barra usa `min-w-1` (4 px) com a largura exata; o texto usa a porcentagem para baixo.
 
 ### Implantação
