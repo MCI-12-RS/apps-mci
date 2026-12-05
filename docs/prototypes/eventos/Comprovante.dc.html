@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Concluído e comprovante</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#0f172a}
+a{color:#1e3a8a}a:hover{color:#172554}
+.serif{font-family:'Playfair Display',Georgia,serif}
+</style>
+</helmet>
+<div style="width: 390px; height: 1240px; box-sizing: border-box; background: #fff; display: flex; flex-direction: column; padding: 24px 16px 20px; gap: 16px">
+  <div role="status" style="display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+    <div style="width: 64px; height: 64px; border-radius: 50%; background: #dcfce7; color: #15803d; display: flex; align-items: center; justify-content: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></div>
+    <h1 class="serif" style="margin: 0; font-size: 28px">Concluído com sucesso</h1>
+    <p style="margin: 0; color: #475569; font-size: 15px">A inscrição de Lucas está confirmada.</p>
+  </div>
+  <section aria-label="Comprovante" style="border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden">
+    <div style="background: #1f4d3a; color: #fff; padding: 14px 16px">
+      <div style="font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #cde7d9">Comprovante de inscrição</div>
+      <div style="font-family: ui-monospace, monospace; font-size: 22px; font-weight: 700; margin-top: 4px">INS-2027-000123</div>
+    </div>
+    <dl style="margin: 0; padding: 14px 16px; display: grid; grid-template-columns: 110px 1fr; row-gap: 10px; font-size: 14px">
+      <dt style="color: #475569">Evento</dt><dd style="margin: 0">Universidade da Vida · Turma de março</dd>
+      <dt style="color: #475569">Data</dt><dd style="margin: 0">14/03/2027, 19:30</dd>
+      <dt style="color: #475569">Inscrito</dt><dd style="margin: 0">Lucas Pereira Martins</dd>
+      <dt style="color: #475569">Feita por</dt><dd style="margin: 0">Rafael Alves</dd>
+      <dt style="color: #475569">Valor pago</dt><dd style="margin: 0"><strong>R$ 51,10</strong><br><span style="color: #475569; font-size: 13px">R$ 50,00 + taxa de R$ 1,10</span></dd>
+      <dt style="color: #475569">Forma</dt><dd style="margin: 0">Pix</dd>
+      <dt style="color: #475569">Pago em</dt><dd style="margin: 0">05/12/2026, 14:12</dd>
+    </dl>
+  </section>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <button style="min-height: 44px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font: inherit; font-size: 14px; font-weight: 500">Baixar PDF</button>
+    <button style="min-height: 44px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font: inherit; font-size: 14px; font-weight: 500">Compartilhar</button>
+    <button style="min-height: 44px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font: inherit; font-size: 14px; font-weight: 500">Copiar número</button>
+  </div>
+  <a href="Minhas.dc.html" style="height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #1e2f5c; color: #fff; text-decoration: none; font-weight: 600">Ver minhas inscrições</a>
+
+  <h2 style="margin: 12px 0 0; font-size: 15px; color: #475569; text-transform: uppercase; letter-spacing: .06em">Variações</h2>
+  <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; font-size: 14px; display: flex; flex-direction: column; gap: 4px">
+    <strong>Inscrição gratuita</strong>
+    <span style="color: #334155">Mesmo comprovante <span style="font-family: ui-monospace, monospace">INS-2027-000124</span>, com "Valor: Gratuito (R$ 0,00)" e sem a tela de pagamento.</span>
+  </div>
+  <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>
+    <strong class="serif" style="font-size: 20px">Concluído com sucesso</strong>
+    <span style="color: #334155; font-size: 15px">Obrigado! Recebemos sua oferta.</span>
+    <span style="color: #475569; font-size: 13px">Dízimo e oferta: só a mensagem, sem número de comprovante.</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

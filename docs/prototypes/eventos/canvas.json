@@ -1,0 +1,123 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-05T12:00:00Z"
+ },
+ "title": "Preview Eventos (protótipo)",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 1180,
+   "title": "1. Eventos (desktop)",
+   "expand": "fill"
+  },
+  "Gestao.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 1520,
+   "title": "8. Gestão: Inscritos e Criar evento (desktop)",
+   "expand": "fill"
+  },
+  "Evento.dc.html": {
+   "x": 0,
+   "y": 1960,
+   "w": 390,
+   "h": 1500,
+   "title": "2. Página do evento"
+  },
+  "MinhaInscricao.dc.html": {
+   "x": 470,
+   "y": 1960,
+   "w": 390,
+   "h": 1340,
+   "title": "3. Minha inscrição"
+  },
+  "OutraPessoa.dc.html": {
+   "x": 940,
+   "y": 1960,
+   "w": 390,
+   "h": 1320,
+   "title": "4. Outra pessoa: Dados"
+  },
+  "Declaracao.dc.html": {
+   "x": 1410,
+   "y": 1960,
+   "w": 390,
+   "h": 1240,
+   "title": "4b. Outra pessoa: Declaração e Revisão"
+  },
+  "Pagamento.dc.html": {
+   "x": 1880,
+   "y": 1960,
+   "w": 390,
+   "h": 1240,
+   "title": "5. Pagamento (clicável)",
+   "is_interactive": true
+  },
+  "Pix.dc.html": {
+   "x": 2350,
+   "y": 1960,
+   "w": 390,
+   "h": 1240,
+   "title": "5b. Pix gerado e estados"
+  },
+  "Comprovante.dc.html": {
+   "x": 2820,
+   "y": 1960,
+   "w": 390,
+   "h": 1240,
+   "title": "6. Concluído e comprovante"
+  },
+  "Minhas.dc.html": {
+   "x": 3290,
+   "y": 1960,
+   "w": 390,
+   "h": 1240,
+   "title": "7. Minhas inscrições"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Gestao.dc.html",
+  "Evento.dc.html",
+  "MinhaInscricao.dc.html",
+  "OutraPessoa.dc.html",
+  "Declaracao.dc.html",
+  "Pagamento.dc.html",
+  "Pix.dc.html",
+  "Comprovante.dc.html",
+  "Minhas.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -300,
+   "text": "Eventos: telas de desktop",
+   "kind": "title1",
+   "maxW": 2640
+  },
+  "t2": {
+   "x": 0,
+   "y": 1660,
+   "text": "Eventos: fluxo no celular (360–390 px)",
+   "kind": "title1",
+   "maxW": 3680
+  },
+  "n1": {
+   "x": 2720,
+   "y": 0,
+   "w": 320,
+   "text": "Protótipo do spec docs/specs/eventos.md (seção UX), com dados fictícios. Não é o código implementado: a implementação fica para depois da fase 7.\n\nEm aberto: P-EVT-22 (a taxa no dízimo e na oferta é somada ou descontada?).",
+   "fill": "orange"
+  }
+ },
+ "designSystems": []
+}

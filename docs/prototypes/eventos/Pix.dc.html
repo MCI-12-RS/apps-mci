@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pix gerado e estados do pagamento</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#0f172a}
+a{color:#1e3a8a}a:hover{color:#172554}
+.serif{font-family:'Playfair Display',Georgia,serif}
+</style>
+</helmet>
+<div style="width: 390px; height: 1240px; box-sizing: border-box; background: #fff; display: flex; flex-direction: column; padding: 16px; gap: 14px">
+  <h1 class="serif" style="margin: 0; font-size: 26px">Pague com Pix</h1>
+  <div style="font-size: 14px; color: #334155">Universidade da Vida · Turma de março · <strong>R$ 51,10</strong></div>
+  <div style="align-self: center; width: 240px; height: 240px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; box-sizing: border-box">
+    <svg viewBox="0 0 21 21" width="206" height="206" role="img" aria-label="QR Code do Pix de R$ 51,10" shape-rendering="crispEdges"><rect width="21" height="21" fill="#fff"/><g fill="#0f172a"><path d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z"/></g><g fill="#fff"><path d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"/></g><g fill="#0f172a"><path d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2zM8 0h1v2H8zM10 1h2v1h-2zM9 3h3v1H9zM8 5h1v3H8zM10 6h1v2h-1zM12 8h2v1h-2zM0 8h2v1H0zM3 9h3v1H3zM7 10h2v2H7zM10 10h3v1h-3zM14 9h1v3h-1zM16 8h3v1h-3zM19 10h2v2h-2zM8 13h2v1H8zM11 12h2v3h-2zM14 14h3v1h-3zM18 13h1v3h-1zM8 16h1v3H8zM10 17h3v1h-3zM14 16h1v4h-1zM16 18h3v1h-3zM10 19h2v2h-2zM19 19h2v2h-2zM16 11h2v1h-2z"/></g></svg>
+  </div>
+  <div style="text-align: center; display: flex; flex-direction: column; gap: 6px">
+    <div style="font-weight: 600; display: inline-flex; gap: 6px; justify-content: center; align-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Pague até 14:35</div>
+    <div style="height: 6px; border-radius: 999px; background: #e2e8f0" aria-hidden="true"><div style="width: 72%; height: 6px; border-radius: 999px; background: #b45309"></div></div>
+  </div>
+  <button style="height: 48px; border-radius: 8px; border: 0; background: #1e2f5c; color: #fff; font: inherit; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h8"/></svg>Copiar código Pix</button>
+  <div aria-live="polite" style="font-size: 13px; color: #14532d; text-align: center; font-weight: 500">Código copiado</div>
+  <div style="font-family: ui-monospace, monospace; font-size: 12px; color: #334155; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; word-break: break-all">00020126580014br.gov.bcb.pix0136a1b2c3d4-e5f6-7890-abcd-ef1234567890520400005303986540551.105802BR5909IGREJA MCI6012PORTO ALEGRE62070503***6304AB12</div>
+  <div role="status" style="display: flex; gap: 10px; align-items: center; padding: 12px; border-radius: 10px; background: #fff8e6; border: 1px solid #f0c674; color: #6b4a00; font-size: 14px">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex: none"><path d="M21 12a9 9 0 11-3-6.7L21 8M21 3v5h-5"/></svg>
+    <span style="flex: 1">Aguardando confirmação do pagamento.</span>
+    <a href="Comprovante.dc.html" style="font-weight: 600; min-height: 44px; display: inline-flex; align-items: center">Atualizar agora</a>
+  </div>
+
+  <h2 style="margin: 8px 0 0; font-size: 15px; color: #475569; text-transform: uppercase; letter-spacing: .06em">Outros estados</h2>
+  <div role="alert" style="padding: 12px; border-radius: 10px; background: #fef2f2; border: 1px solid #fecaca; color: #7f1d1d; font-size: 14px; display: flex; flex-direction: column; gap: 8px">
+    <span style="display: flex; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>O pagamento não foi aprovado. Sua inscrição continua reservada até 14:35.</span>
+    <span style="display: flex; gap: 16px; font-weight: 600"><a href="Pagamento.dc.html">Tentar de novo</a><a href="Pagamento.dc.html">Escolher outro meio</a></span>
+  </div>
+  <div style="padding: 12px; border-radius: 10px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #1e293b; font-size: 14px; display: flex; flex-direction: column; gap: 8px">
+    <span style="display: flex; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex: none"><path d="M10 2h4M12 14l3-3M5.6 7.6A8 8 0 1019 13"/></svg>O prazo do Pix acabou e a vaga foi liberada.</span>
+    <a href="Evento.dc.html" style="font-weight: 600">Fazer nova inscrição</a>
+  </div>
+  <div style="padding: 12px; border-radius: 10px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #1e293b; font-size: 14px">Não foi possível gerar o pagamento. Nada foi cobrado. <strong>Tentar de novo</strong></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
