@@ -162,7 +162,8 @@ export const EXPECTED = {
   credential_has_password: [null, 'Já tem senha no novo: a credencial legada não é criada (RN-03 do E3)'],
 };
 
-// Comparação que, com zero comparados, não prova nada: sai como atenção (e não como ok).
+// Comparação que, com zero comparados, não prova nada: sai como atenção (e não como ok). Nela, os
+// itens são os registros sorteados que não puderam ser conferidos (também atenção).
 export const ZERO_IS_ATTENTION = new Set(['credential_hash_mismatch']);
 
 // Lote da amostra de credenciais: bcrypts por comando (~60 ms cada), longe dos 10 s do
@@ -267,7 +268,7 @@ export function checkStatus(c) {
     case 'compare':
       if (c.unexpected.length) return 'falha';
       if (c.compared == null) return 'falha'; // o SQL não disse quantos comparou
-      if (c.compared === 0 && ZERO_IS_ATTENTION.has(c.code)) return 'atencao';
+      if (ZERO_IS_ATTENTION.has(c.code) && (c.compared === 0 || c.items.length)) return 'atencao';
       return 'ok';
     case 'metric': {
       if (!c.metrics.length) return 'falha';

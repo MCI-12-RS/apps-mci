@@ -156,6 +156,9 @@ SELECT 'diff', 'member_level', v.lid, NULL,
          CASE WHEN v.lid = ANY (na.lids) OR tl.anc && na.lids THEN 'level_follows_leader_change' END
        ), '') END,
        NULL
+  -- JOIN interno de propósito: o tlevel só tem os não excluídos no legado, e o lvl só os não excluídos
+  -- no novo. O membro com a exclusão diferente nos dois lados não tem nível comparável e sai aqui, mas
+  -- não passa sem aviso: o member_status (20_members.sql) o reprova, sem motivo esperado possível.
   FROM lvl v JOIN tlevel tl ON tl.lid = v.lid CROSS JOIN nulled_arr na
  WHERE v.exp_level IS DISTINCT FROM v.ministry_level::bigint OR v.g12_level IS DISTINCT FROM tl.tree_level
 UNION ALL

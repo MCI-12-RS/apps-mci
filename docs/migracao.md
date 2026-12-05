@@ -236,7 +236,7 @@ Cada passo vira um spec em `docs/specs/` e segue o fluxo do time de agentes: PO 
 
 ### Fase 5: Ensaios (5.7)
 
-- [ ] **E5.01** Ensaio 1 no Supabase de produção (antes do cutover), com dump recente. Registrar a duração e as divergências · _backend + qa_. Antes: a dívida de testes do E2.16; no ensaio, medir de novo a exportação de 13 semanas e conferir `private.cell_code_problems()` vazia
+- [ ] **E5.01** Ensaio 1 no Supabase de produção (antes do cutover), com dump recente. Registrar a duração e as divergências · _backend + qa_. Antes: a dívida de testes do E2.16; no ensaio, medir de novo a exportação de 13 semanas e conferir `private.cell_code_problems()` vazia; medir, na carga, a distância entre o `now()` da transação e o `started_at` de `legacy._load_runs` (a reconciliação aceita o `deleted_at` do excluído sem data no legado só no minuto antes do início da carga, PR5-14 do spec E4)
 - [ ] **E5.02** Corrigir scripts e dados a partir do ensaio 1 · _backend + liderança_
 - [ ] **E5.03** Ensaio 2 com reconciliação sem divergências · _backend + qa_
 - [ ] **E5.04** Homologação de uso pela liderança no Supabase de produção (carga de ensaio), incluindo login com a senha antiga · _liderança + product-owner_
