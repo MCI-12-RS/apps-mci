@@ -1,6 +1,6 @@
 # Eventos e inscrições
 
-> Status: Negócio fechado; UX pendente (implementação depois da fase 7, D-EVT-1). Slug: `eventos` · Paridade com o legado: não
+> Status: Negócio e UX escritos (implementação depois da fase 7, D-EVT-1). Slug: `eventos` · Paridade com o legado: não
 > Pendência: só a P-EVT-22 (taxa no dízimo e na oferta), que não afeta Eventos.
 
 ## Negócio
@@ -104,7 +104,96 @@ Eventos não depende de nenhuma. A pergunta abaixo vale só para dízimo e ofert
 - **P-EVT-22, taxa no dízimo e na oferta.** A taxa do Mercado Pago é somada ao que a pessoa paga ou descontada do que a igreja recebe? O usuário vai verificar. **Recomendo** descontar do que a igreja recebe, para a pessoa pagar exatamente o que escolheu dar.
 
 ## Experiência (UX)
-_Seção do `ux-designer`. Ainda não escrita._
+_Seção do `ux-designer`, 2026-12-05. Mobile-first (360 px). Padrões por ID: P1, P3, P6 (Escolas); P20, P22, P44, P50 a P54, P81, P92 (E2.x). Rotas sugeridas: `/church-events`, `/:eventId`, `/:eventId/register?edition=&who=me|other`, `/pay/:paymentId`, `/mine`._
+
+### Decisões de desenho
+- **Inscrição e pagamento são páginas**, não diálogos (retorno do Mercado Pago, Voltar e recarga pedem URL). Mobile: tela cheia, "Passo N de M" + `Progress`, rodapé fixo com a ação primária (`pb-[calc(1rem+env(safe-area-inset-bottom))]`); desktop: coluna `max-w-2xl`. Só criar evento e abrir edição usam `FormDialog` (P1).
+- **Pagamento por `paymentId` na URL**: recarregar ou voltar do checkout retoma a tela; "Concluído" só com a confirmação do servidor (RN-22).
+- **Elegibilidade na tela é dica, a regra é do banco** (RN-06, RN-07): desabilita com o motivo escrito, nunca esconde.
+
+### Padrões novos
+- **P-EVT-A. Imagem de evento** (todos): **16:9**, mínimo 1280×720, máximo **2 MB**, JPEG, PNG ou WebP, tolerância de 1% na proporção. Fora disso é recusada, antes do envio e no servidor, com o motivo e as medidas ("A imagem precisa ter proporção 16:9. A sua tem 1000×1000."). Sem corte automático; prévia no mesmo `aspect-video`. Exibição `object-cover`, `loading="lazy"`, `alt` = título. **Imagem padrão**: arte neutra 16:9 do app (`bg-muted`, `CalendarDays`).
+- **P-EVT-B. Identidade do pré-definido**: espaço mínimo comum = capa (P-EVT-A), logotipo opcional (quadrado, 96 px), cor de destaque por token escopado (`[data-event-theme="uvida|encontro|destino"]` define `--event-accent` e `-foreground`, 4,5:1 nos dois temas) e título em `font-display`. O resto é igual para todos.
+- **P-EVT-C. `FlowStepper`**: `h1` do passo, "Passo N de M", `Progress` com `aria-valuetext`; a troca de passo põe o foco no `h1`. **P-EVT-D. Meio de pagamento**: `RadioGroup` em cartões de no mínimo 64 px (nome, total grande, taxa em texto), nenhum pré-selecionado. **P-EVT-E. Comprovante** (`ReceiptView`): número em `font-mono`, dados e ações; abre em `RecordSheet` (P92).
+- Badges (P6), ícone e texto: Aberta `CircleDot`, Em breve `Clock`, Esgotado `Ban`, Encerrado `Lock`, Aguardando `Clock` (warning), Confirmada `CheckCircle2`, Expirada `TimerOff`, Cancelada `XCircle`, Célula confirmada `Check`, não confirmada `CircleAlert`, Cadastro excluído `Trash2`.
+- **Shadcn novo: nenhum.** Reaproveitar `FormDialog`, `RecordSheet`, filtros, `PaginatedSelect`, `CepField`, `DiscardChangesDialog`, `BlockedActionDialog`, `RowActionsMenu`.
+
+### Fluxos
+- **Minha inscrição, paga**: Eventos → card → "Minha inscrição" → revisar → "Continuar" → meio → pagar → aguardando → concluído (5 telas; 4 toques até o pagamento). Gratuita: 4 telas, "Confirmar inscrição" na revisão.
+- **Outra pessoa**: evento → "Outra pessoa" → dados → declaração → revisão → pagamento → concluído (6 telas).
+- **Criar evento ou abrir edição**: um `FormDialog`. **Reabrir comprovante**: Eventos → "Minhas inscrições" → card → "Ver comprovante".
+- "Minhas inscrições" fica no cabeçalho de Eventos; com inscrição aguardando, `Alert` no topo "Você tem uma inscrição aguardando pagamento." + "Continuar pagamento" (RN-16). "Minha inscrição" (primária) e "Outra pessoa" (`outline`): `h-11`, empilhados no celular.
+
+### Telas
+**1. Eventos** (`/church-events`). `h1` "Eventos", subtítulo "Inscreva-se e acompanhe os eventos da igreja"; "Minhas inscrições" (`outline`) e "Criar evento" (`default`, só `manage_events`). Os três pré-definidos primeiro, depois os criados por data (12 por página, no servidor). Card (link esticado, P81): capa 16:9, título, badge, "Próxima: 10/03/2027 19:00", "A partir de R$ 50,00" ou "Gratuito"; grade de 3 colunas no desktop (`md`: 2). Situação: **Inscrições abertas**; **Inscrições em breve** (pré-definido sem edição aberta: abre a página, sem inscrição); **Esgotado**; **Encerrado** (os dois com a capa em `opacity-70`).
+
+**2. Página do evento.** "Voltar para Eventos"; capa 16:9, logotipo, `h1` em `font-display`, descrição ("Ler mais" acima de 5 linhas). Cada edição aberta é um card (rótulo, data e hora, local, público, valor, vagas, prazo) com "Minha inscrição" e "Outra pessoa". Inelegível: botão desabilitado e o motivo em texto ("Esta inscrição é só para homens."). Já inscrito: badge + "Ver comprovante" ou "Continuar pagamento". Sem edição aberta: "As inscrições ainda não abriram." O gestor vê `Tabs` "Evento" e "Inscritos".
+
+**3. Minha inscrição.** Campos do cadastro editáveis (nome, sexo, nascimento, CPF, celular, telefone, e-mail, endereço com `CepField`) e "Seu ministério: {G12}" só texto. Dado faltando (RN-09): campo destacado, "Preencha para continuar". Aviso: "O que você alterar aqui também é salvo no seu cadastro." "Continuar" grava só o que mudou; recusa no campo (P22), sem avanço. Sem `edit_own_data`: leitura, "Você não pode editar seus dados aqui. A inscrição usará o cadastro como está." (dado faltando: "Seu cadastro está incompleto. Procure a secretaria.", sem avanço).
+
+**4. Outra pessoa** (Dados → Declaração → Revisão → Pagamento). Um campo por linha; `md:` agrupa nascimento/sexo e cidade/bairro.
+- Dados: Nome completo*, Data de nascimento* (`type="date"`), Sexo* (`RadioGroup`), CPF* (`inputMode="numeric"`, `Alert` da RN-13), Ministério* (`Select`; em "Igreja e Convidados", + "Convidado (sem ministério)"), "É vinculado a uma célula?" (`Switch`, Não) e, recolhido no celular em "Mais dados (opcional)", celular, rua, número, bairro e cidade. `autoComplete="off"` (dado de terceiro).
+- Célula "Sim": `PaginatedSelect` de líderes (só nomes), rua, bairro, "Verificar célula" (com várias iguais, pede o número). Resposta em `Alert` com ícone: "Célula confirmada" ou "Não encontramos esta célula. Você pode continuar; a organização vai conferir." Nunca mostra dado da célula. Desligar o `Switch` com dados avisa antes (P20).
+- CPF próprio: "Para se inscrever, use Minha inscrição." CPF de excluído: "Não foi possível usar este CPF. Procure a secretaria da igreja."
+- Declaração: `Checkbox` "Tenho autorização desta pessoa para informar os dados dela à igreja." (obrigatório) e, se a data indica menos de 18 anos (Brasília), "Sou o responsável por esta pessoa." Nota: "Os dados servem só à inscrição e ao acompanhamento pela igreja."
+- Revisão: lista chave-valor; "Editar dados" volta sem perder nada; "Continuar para o pagamento" (ou "Confirmar inscrição").
+
+**5. Pagamento** (comum a inscrição, Recursos G12, G12 Café, dízimo e oferta; recebe contexto, resumo, valor e se parcela). Dízimo e oferta: campo "Valor" (`inputMode="decimal"`, BRL, maior que zero), sem parcelas. Sem CPF no cadastro: "CPF do pagador", salvo no cadastro (RN-21).
+Cartões (P-EVT-D): "Pix R$ 51,10, inclui taxa de R$ 1,10", "Crédito à vista R$ 52,40", "Crédito 2x de R$ 26,70, total R$ 53,40 (com juros)". Crédito 2x/3x só se o valor (sem taxa) passa de R$ 40,00 e não for dízimo ou oferta. Botão com o meio: "Pagar com Pix" ou "Continuar para o cartão".
+
+| Estado | Tela |
+|---|---|
+| Pix gerado | QR 240 px com `alt`, "Copiar código Pix" ("Código copiado", anunciado), código em texto, "Pague até 14:35" e contagem visual (leitor de tela só aos 5 min, 1 min e na expiração) |
+| Cartão | "Continuar para o cartão" abre o Checkout do Mercado Pago na mesma aba; "O app não vê os dados do seu cartão." |
+| Aguardando | `role="status"` "Aguardando confirmação do pagamento."; confere a cada 5 s por 2 min, depois a cada 15 s; "Atualizar agora" |
+| Recusado | `Alert` "O pagamento não foi aprovado. Sua inscrição continua reservada até {hora}." + "Tentar de novo", "Escolher outro meio" |
+| Expirado ou pago sem vaga | "O prazo do Pix acabou e a vaga foi liberada." + "Fazer nova inscrição"; pago depois sem vaga: "Recebemos seu pagamento, mas as vagas acabaram. A organização vai devolver o valor." |
+| Falha ou sem conexão | "Não foi possível gerar o pagamento. Nada foi cobrado." / "Sem conexão. Seus dados foram mantidos." + "Tentar de novo", sem cobrança duplicada |
+
+**6. Conclusão.** `h1` "Concluído com sucesso" (`CheckCircle2`, foco, `role="status"`). Inscrição e compra: comprovante com número (`INS-2027-000123`), evento e edição, inscrito, valor pago (taxa em texto), forma, data e hora; "Baixar PDF", "Compartilhar" (Web Share API; sem suporte, só o PDF) e "Copiar número"; primária "Ver minhas inscrições". Dízimo e oferta: "Obrigado! Recebemos sua oferta." (ou dízimo), sem número.
+
+**7. Minhas inscrições.** Cartões até 1023 px, tabela a partir de 1024 px; `SingleChoiceFilter` de situação (P50 a P54). Cartão: evento e edição, inscrito ("Você" ou nome; "Feita por {nome}"), data, badge, número. Ações: "Ver comprovante"; "Continuar pagamento" (primária); "Cancelar inscrição" no "⋯" só em aguardando, com `AlertDialog` "Cancelar a inscrição de {nome} em {evento}? A vaga será liberada." ("Cancelar inscrição" / "Manter inscrição"). Confirmada: "Para cancelar, procure a secretaria da igreja."
+
+**8. Gestão** (só `manage_events`; rota direta sem permissão: `NoAccess`).
+- **Evento** (`FormDialog`, "Salvar evento"): Título*, Data e hora*, Local, Descrição* (`Textarea` `text-base md:text-sm`), Público* (`RadioGroup`: Homens, Mulheres, Jovens (14 a 35 anos), Igreja, Igreja e Convidados), Valor ("R$ 0,00 = gratuito"), Vagas e Prazo (ajuda "vazio = sem limite" / "até o início"), Imagem (prévia 16:9, "Remover imagem", ajuda do P-EVT-A). Pré-definido: só a descrição.
+- **Abrir edição** (`FormDialog`): Rótulo (obrigatório se já há outra aberta), data e hora, local, público, valor, vagas, prazo, Escola ligada (opcional). Edições na aba Evento com "⋯" (Editar, Cancelar, Excluir; `AlertDialog`; com inscrição Aguardando ou Confirmada, `BlockedActionDialog` P3).
+- **Inscritos**: seletor de edição, filtros (situação, célula confirmada/não/não informada, busca) em chips e URL, total em `role="status"`. Cartões até 1023 px; tabela a partir de 1024 px (Inscrito, Inscritor, Ministério, Célula, Situação, Valor, Número; CPF só com `view_sensitive_data`); 25 por página. "Cancelar inscrição" no "⋯"; em confirmada, `Checkbox` obrigatório "Já devolvi o valor no painel do Mercado Pago."
+
+### Estados
+- **Carregando**: `Skeleton` no formato; troca de página com `opacity-60`. **Erro**: `Alert` "Não foi possível carregar os eventos." + "Tentar de novo".
+- **Vazio**: "Ainda não há eventos com inscrição aberta." · "Você ainda não tem inscrições." + "Ver eventos" · "Esta edição ainda não tem inscrições." · com filtro: "Nenhuma inscrição para estes filtros." + "Limpar filtros".
+- **Sem permissão**: 42501: toast "Você não tem permissão para esta ação."; invisível: "Não encontramos este evento ou você não tem acesso a ele." + "Voltar para Eventos".
+- **Envio sem conexão**: "Não foi possível enviar. Nada foi gravado. Verifique a conexão e tente de novo." + "Tentar de novo", dados mantidos e o mesmo identificador de tentativa (sem inscrição duplicada); P44; sair com dados pede confirmação (`DiscardChangesDialog`).
+
+### Acessibilidade
+Foco no `h1` ao entrar no passo e no botão que abriu ao fechar `Sheet` ou diálogo; erros juntos com foco no primeiro (P22). Cartões de pagamento são `RadioGroup` real. Estados e "Código copiado" em `aria-live="polite"`. Ícone sem texto leva `aria-label`; `motion-reduce:` no `Progress`.
+
+### Critérios de UX
+- **UX-EVT-01** Em 360×800 e 320 px, Eventos lista os três pré-definidos primeiro, nessa ordem, sem rolagem horizontal; "Eventos" fica logo abaixo de Dashboard.
+- **UX-EVT-02** Cada card mostra a situação por badge com ícone e texto; "Criar evento", a aba "Inscritos" e as ações de gestão não existem sem `manage_events` (rota direta: `NoAccess`).
+- **UX-EVT-03** De Eventos ao pagamento de "Minha inscrição" com cadastro completo: no máximo 4 toques; os dois botões de inscrição têm `h-11`; edição inelegível mostra o motivo escrito; pré-definido sem edição aberta não oferece inscrição.
+- **UX-EVT-04** Cada passo tem `h1` com foco, "Passo N de M" e a ação primária fixa no rodapé, visível com o teclado fechado, respeitando a `safe-area`.
+- **UX-EVT-05** Em "Minha inscrição", dado recusado mostra o erro no campo com o texto do E2.04 e não avança; sem `edit_own_data`, só leitura com o aviso.
+- **UX-EVT-06** Em "Outra pessoa", os opcionais ficam recolhidos no celular; "Célula confirmada"/"Não encontramos esta célula" têm ícone e texto, não impedem continuar e não mostram dado da célula; "Sou o responsável…" só aparece para menor de 18 anos.
+- **UX-EVT-07** O total de cada meio (taxa e juros em texto) aparece antes de qualquer escolha, sem meio pré-selecionado; com R$ 40,00 ou menos, dízimo ou oferta, não há parcelas.
+- **UX-EVT-08** O Pix tem QR com `alt`, "Copiar código Pix" com confirmação anunciada, código em texto e horário limite; a contagem não é anunciada por segundo.
+- **UX-EVT-09** Ao voltar do cartão ou recarregar, a tela mostra "Aguardando confirmação do pagamento." e só vira "Concluído com sucesso" pelo estado do servidor; recusado, expirado e falha têm texto e ação próprios.
+- **UX-EVT-10** A conclusão mostra número, evento, inscrito, valor, forma e data, com "Baixar PDF", "Compartilhar" e "Copiar número" de 44 px (dízimo e oferta: só a mensagem); Minhas inscrições reabre o mesmo comprovante.
+- **UX-EVT-11** Cancelar só existe em "Aguardando pagamento", com `AlertDialog` nomeando a inscrição; cancelar confirmada (gestor) exige marcar a devolução; excluir edição com inscrição Aguardando ou Confirmada abre o bloqueio.
+- **UX-EVT-12** Imagem fora do padrão é recusada com motivo e medidas; sem imagem aparece a padrão em `aspect-video`, sem salto de layout.
+- **UX-EVT-13** Inscritos tem cartões até 1023 px, tabela a partir de 1024 px, filtros em chips e URL; a coluna CPF só existe com `view_sensitive_data`.
+- **UX-EVT-14** Toda tela tem `Skeleton`, vazio com próxima ação, erro com "Tentar de novo" e queda de conexão sem perder dados nem duplicar inscrição ou cobrança.
+- **UX-EVT-15** Contraste de 4,5:1 (texto) e 3:1 (bordas e ícones) nos dois temas, inclusive a cor de destaque; nenhum estado só por cor.
+
+### Dúvidas de negócio (com recomendação)
+1. **Esgotado e encerrado**: a RN-01 lista só criados abertos. Recomendo mostrar criados esgotados e, por 30 dias após o evento, os encerrados (seção recolhida).
+2. **Contato para cancelar confirmada e CPF excluído**: recomendo "procure a secretaria da igreja", sem telefone.
+3. **Inscrição gratuita**: recomendo comprovante `INS-` com "Gratuito (R$ 0,00)", sem pagamento.
+4. **Cancelar "Aguardando" com Pix gerado**: recomendo cancelar a cobrança no Mercado Pago junto.
+5. **Dízimo e oferta**: falta a entrada no menu (e a taxa, P-EVT-22).
+6. **Descrição dos pré-definidos**: recomendo obrigatória antes da primeira edição.
+
+**Ao `architect`:** PDF no servidor; Checkout em redirecionamento com `back_urls` em `/church-events/pay/:paymentId`; elegibilidade e motivo por edição vindos do servidor; validação e armazenamento da imagem; idempotência pelo id gerado ao abrir o fluxo.
 
 ## Solução técnica
 _Seção do `architect`. Ainda não escrita._
