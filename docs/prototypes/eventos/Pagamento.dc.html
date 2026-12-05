@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pagamento: escolha do meio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#0f172a}
+a{color:#1e3a8a}a:hover{color:#172554}
+.serif{font-family:'Playfair Display',Georgia,serif}
+</style>
+</helmet>
+<div style="width: 390px; height: 1240px; box-sizing: border-box; background: #fff; display: flex; flex-direction: column">
+  <div style="padding: 12px 16px; border-bottom: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 8px">
+    <div style="font-size: 13px; color: #475569">{{stepText}}</div>
+    <div role="progressbar" aria-valuetext="{{stepText}}" style="height: 6px; border-radius: 999px; background: #e2e8f0"><div style="width: 80%; height: 6px; border-radius: 999px; background: #1e2f5c"></div></div>
+  </div>
+  <div style="flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+    <h1 class="serif" style="margin: 0; font-size: 26px">Pagamento</h1>
+    <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; background: #f8fafc; display: flex; flex-direction: column; gap: 4px">
+      <div style="font-size: 13px; color: #475569">{{context}}</div>
+      <div style="font-weight: 600">{{summary}}</div>
+      <sc-if value="{{isGift}}" hint-placeholder-val="{{ false }}">
+        <label for="pg-valor" style="font-size: 14px; font-weight: 500; margin-top: 8px">Valor</label>
+        <input id="pg-valor" inputmode="decimal" value="R$ 100,00" style="height: 44px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 16px">
+      </sc-if>
+      <sc-if value="{{notGift}}" hint-placeholder-val="{{ true }}">
+        <div style="font-size: 14px">Valor: <strong>{{base}}</strong> (sem taxa)</div>
+      </sc-if>
+    </div>
+    <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+      <legend style="font-weight: 600; margin-bottom: 10px; padding: 0">Como você quer pagar?</legend>
+      <sc-for list="{{methods}}" as="m" hint-placeholder-count="4">
+        <label style="{{m.cardStyle}}">
+          <input type="radio" name="pg-meio" checked="{{m.selected}}" onChange="{{m.pick}}" style="width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: #1e2f5c">
+          <span style="display: flex; flex-direction: column; gap: 2px; flex: 1">
+            <span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-weight: 600">{{m.name}}</span><span style="font-weight: 700; font-size: 18px">{{m.total}}</span></span>
+            <span style="font-size: 13px; color: #475569">{{m.note}}</span>
+          </span>
+        </label>
+      </sc-for>
+    </fieldset>
+    <p style="margin: 0; font-size: 13px; color: #475569">{{rule}}</p>
+    <sc-if value="{{isCard}}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 0; font-size: 13px; color: #475569; display: flex; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex: none"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>Você vai para o Checkout do Mercado Pago. O app não vê os dados do seu cartão.</p>
+    </sc-if>
+  </div>
+  <div style="padding: 12px 16px 20px; border-top: 1px solid #e2e8f0">
+    <sc-if value="{{noPick}}" hint-placeholder-val="{{ true }}">
+      <button disabled style="width: 100%; height: 48px; border-radius: 8px; border: 0; background: #cbd5e1; color: #334155; font: inherit; font-weight: 600">Escolha como pagar</button>
+    </sc-if>
+    <sc-if value="{{hasPick}}" hint-placeholder-val="{{ false }}">
+      <a href="{{nextHref}}" style="height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #1e2f5c; color: #fff; text-decoration: none; font-weight: 600">{{cta}}</a>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"cenario":{"editor":"enum","default":"inscricao50","options":["inscricao50","inscricao40","dizimo"]},"$preview":{"width":390,"height":1240}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { picked: null }; }
+  renderVals() {
+    const c = this.props.cenario ?? 'inscricao50';
+    const sets = {
+      inscricao50: { base: 'R$ 50,00', context: 'Inscrição', summary: 'Universidade da Vida · Turma de março · Lucas Pereira Martins', step: 'Passo 4 de 4', rule: 'Parcelamento em até 3x porque o valor passa de R$ 40,00. Os juros ficam com quem paga.', methods: [
+        ['pix', 'Pix', 'R$ 51,10', 'Inclui taxa de R$ 1,10. Aprovação na hora.'],
+        ['c1', 'Crédito à vista', 'R$ 52,40', 'Inclui taxa de R$ 2,40.'],
+        ['c2', 'Crédito 2x de R$ 26,70', 'R$ 53,40', 'Total com juros.'],
+        ['c3', 'Crédito 3x de R$ 18,10', 'R$ 54,30', 'Total com juros.']] },
+      inscricao40: { base: 'R$ 40,00', context: 'Inscrição', summary: 'Culto de Jovens · Lanche · Você', step: 'Passo 2 de 3', rule: 'Sem parcelamento: só parcela acima de R$ 40,00.', methods: [
+        ['pix', 'Pix', 'R$ 40,90', 'Inclui taxa de R$ 0,90. Aprovação na hora.'],
+        ['c1', 'Crédito à vista', 'R$ 41,95', 'Inclui taxa de R$ 1,95.']] },
+      dizimo: { base: '', context: 'Dízimo', summary: 'Dízimo para a MCI', step: 'Passo 1 de 2', rule: 'Dízimo e oferta não parcelam. A taxa ainda está em decisão (P-EVT-22).', methods: [
+        ['pix', 'Pix', 'R$ 102,20', 'Inclui taxa de R$ 2,20.'],
+        ['c1', 'Crédito à vista', 'R$ 104,80', 'Inclui taxa de R$ 4,80.']] }
+    };
+    const s = sets[c] || sets.inscricao50;
+    const picked = this.state.picked;
+    const methods = s.methods.map(([id, name, total, note]) => {
+      const sel = picked === id;
+      return { id, name, total, note, selected: sel,
+        pick: () => this.setState({ picked: id }),
+        cardStyle: 'display: flex; gap: 12px; align-items: flex-start; min-height: 64px; box-sizing: border-box; padding: 14px; border-radius: 12px; cursor: pointer; ' + (sel ? 'border: 2px solid #1e2f5c; background: #eef2ff' : 'border: 1px solid #cbd5e1; background: #fff') };
+    });
+    const isPix = picked === 'pix';
+    return {
+      stepText: s.step, context: s.context, summary: s.summary, base: s.base, rule: s.rule,
+      isGift: c === 'dizimo', notGift: c !== 'dizimo', methods,
+      noPick: !picked, hasPick: !!picked, isCard: !!picked && !isPix,
+      cta: isPix ? 'Pagar com Pix' : 'Continuar para o cartão',
+      nextHref: isPix ? 'Pix.dc.html' : 'Comprovante.dc.html'
+    };
+  }
+}
+</script>
+</body>
+</html>
