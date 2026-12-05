@@ -1536,7 +1536,7 @@ Uma RPC, `cell_reports_export`, faz tudo numa transação: confere o portão e a
   - a ordem é: semana, tipo (`pastors`, `name`, `none`), nome do G12 por `search_normalize(...) COLLATE "C"` (como a DA-4 do E2.12), id do G12, nome do líder, id do líder, número da célula e id da célula. É estável.
 - **DT-08. Os textos dos filtros são montados no servidor** (`private.cell_report_export_labels`), porque o evento registra o que saiu do sistema (RN-11), com os nomes de agora:
   - a ordem é a dos chips: Célula (pela `cell_identity`), Líder e G12 (pela `cell_report_filter_names`, ou "Pessoa indisponível"), Tipo (na ordem pedida), Reunião e, por último, Busca;
-  - a Busca usa o texto digitado (`_search_label`, até 100 caracteres) e só aparece quando a busca vale (padrões não vazios). Esse texto vem da tela, mas os padrões aplicados também ficam no evento (`metadata.applied`);
+  - a Busca só aparece quando a busca vale (padrões não vazios). O texto digitado (`_search_label`, aparado, até 100 caracteres) vale só quando dá exatamente os padrões aplicados (`private.cell_report_export_search_patterns`, espelho de `toSearchPatterns`); senão, o texto sai dos padrões aplicados, sem os `%` e os escapes (E2.16, migration `e216_01`). Os padrões também ficam no evento (`metadata.applied`);
   - o aviso antes de gerar usa os chips da tela, e a aba "Informações" usa os textos da resposta. Os textos estão em três lugares: aqui, `filter-texts.ts` e `report-export-cases.json` (padrão do E2.04).
 - **DT-09. O evento:**
   - `INSERT` direto em `events`, feito pela RPC: `action = 'export'`, `entity = 'cell_report'`, `entity_id` e `entity_label` nulos (sem "Registro" e fora do "Ver histórico") e autor `member`;
@@ -1669,6 +1669,9 @@ _Seção do `qa`._
 | RN-11, RN-13 (evento, sem linhas sem evento, tudo ou nada) | pgTAP `e213_01_export` (4) | passa |
 | RN-14, RN-15 (número da célula, trigger, legado) | pgTAP `e213_01_export` (5); `e208_02_cell_rules` (ordem dos BEFORE) | passa |
 | Volume (13 semanas, igreja toda) | `supabase/tests/volume/e213_volume.psql`: 18.716 linhas em 0,83 s (meta 5 s), G12 8.673 em 0,41 s | passa |
-| E2E UX-01 a UX-19 da exportação | não escritos (`e2e/e213-*.spec.ts`) | pendente |
+| E2E UX-01, 02, 04, 05, 08 a 14, 16, 17, 19 | `e2e/e213-exportacao.spec.ts` (13 testes; o arquivo baixado é lido pelo `fflate`; UX-14 em emulação de Android) | passa (E2.16) |
+| UX-01, 03, 04, 05, 07, 08, 10 a 13, 17 (componente) | Vitest `CellReportsExport.test.tsx` (20 testes, rede simulada) | passa (E2.16) |
+| RN-11 (busca do evento conferida com os padrões, E2.16) | pgTAP `e213_02_cases` (`search_patterns` e `search_labels` da `report-export-cases.json`), `e213_01_export` (3); Vitest `report-export-cases-sync` | passa |
+| Não automatizados | UX-06 (leitor de tela), UX-14 em aparelhos reais (AQ-4), UX-15 (já no `RoleUx`), UX-18 (axe e contraste), UX-14 no WebKit (não instalado) | pendente |
 
 Rodada final da fase 2 (2026-12-04): Vitest 190 arquivos, 2.700+ testes; pgTAP 73 arquivos, 6.081 testes; Playwright 560 de 571 (8 puladas, 3 falhas: UX-13 e UX-19 de `excluidos-membros`, axe de `sign-in`).

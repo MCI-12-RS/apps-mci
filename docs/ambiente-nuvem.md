@@ -45,6 +45,6 @@ Notas da sessão de 2026-11-25/26, que rodou o plano numa sessão na nuvem e nã
   - E3 PR 2 (front: tarefas 8 a 10 do spec E3, textos da Auditoria e o card "Primeiro acesso" na casca do Dashboard do E2.14), pista B. PO-UX-1 a PO-UX-4 seguem a escolha do spec (sem resposta, vale a RN-14 f).
   - Com o usuário: o login de uma conta comum em produção (fecha o E3.01 a E3.03). Com a liderança: Q-6 (Administradores, E3.04) e Q-2 (comunicação, E3.05).
 - **Fase 4 em paralelo:** o E4 PR 5 (`npm run reconcile`) espera os testes da rodada de correções (`test:unit`, `test:local`, `test:qa`), pista A; o PR 6 (`create-member-account`) pode ir depois do cutover.
-- **Antes do E5.01:** a dívida de testes do E2.16 (E2E e componentes da exportação, download em aparelho real, pgTAP `e214_01`/`e214_02` e `dashboard-links.spec.ts`) e os itens do `architect` no E2.16 (rótulo da busca da exportação, scripts `*_migrations.sh`, linhas órfãs de `cell_active_periods`).
+- **Antes do E5.01:** a dívida do E2.16 foi paga em mci-connect#74 (2026-12-05). Ficam o download em aparelho real (AQ-4, UX-14) e o `e208_concurrency.sh` 5a/5b (uma sessão espera a outra; investigar no `backend-developer`).
 - **Na máquina do usuário:** `npm run copy`/`npm run report` em `data-migration/` (E4.03/E4.04).
 - **Falhas conhecidas na suíte:** UX-19 de `excluidos-membros` (massa), axe de `sign-in` (contraste), intermitentes do `relatorio-celula-excluida` e dos filtros de Membros em rodada longa, `e211_03_submit` no primeiro minuto de domingo.

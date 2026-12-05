@@ -2091,3 +2091,6 @@ _Seção do `qa`._
 
 | RN | Testes | Resultado |
 |---|---|---|
+| RN-01 a RN-12, RN-18; DA-1, DA-2 | pgTAP `e214_01_numbers` (50): estrutura; 42501 sem "Ver Dashboard" e sem cadastro; os números de Rita, Samuel, Pedro, André, Carla e da função "Painel" com `_at` fixo; a virada da semana em UTC, Brasília e Tóquio; exclusão e restauração, inativação, cadastro sem data; o ranking, `g12_ids` (o homem primeiro) e o Total = `total_cells` do casal | passa (E2.16) |
+| RN-13, RN-18 | pgTAP `e214_02_parity` (111): cada número e cada linha do ranking igual ao total da lista que abre, para seis personas, no mesmo instante (massa relativa à semana atual) | passa (E2.16) |
+| RN-13, RN-17; UX-06 | `e2e/dashboard-links.spec.ts` (6): para Rita, Pedro, André, Diego e Ester, cada número, parte do gráfico e linha do ranking abre a lista com o mesmo total (visitantes pela soma das linhas); o zero não é link; a volta devolve a posição e o foco, com o navegador em Lisboa | passa (E2.16) |
