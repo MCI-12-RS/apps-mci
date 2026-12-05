@@ -327,7 +327,7 @@ Implementação em `20261202100000_e3_01_legacy_credentials.sql` e `202612021001
 
 ### Divergências do PR 2
 Implementação em `claude/e3-pr2` do `mci-connect` (tarefas 8 a 10).
-- **PR2-1. "Geral" espera o card na primeira carga.** Para a seção entrar junto com os cards de "Geral" (UX-06), "Geral" fica em carregamento até a primeira resposta da `dashboard_first_access` (só para quem tem `view_all_church`); "Esta semana" não espera. Depois, cada consulta segue sozinha.
+- **PR2-1. "Geral" espera o card na primeira carga.** Para a seção entrar junto com os cards de "Geral" (UX-06), "Geral" fica em carregamento até a primeira resposta da `dashboard_first_access` (só para quem tem `view_all_church`), e só antes de mostrar números pela primeira vez (a permissão que chega no meio da sessão não esconde "Geral"); "Esta semana" não espera. Depois, cada consulta segue sozinha.
 - **PR2-2. Recusa 42501 do card** some a seção sem aviso e não vira o acesso negado do Dashboard (DT-09).
 - **PR2-3. Auditoria:** a informação da RN-13 a e c é o campo "Senha" = "Senha do sistema antigo" no painel (depois do Motivo) e a parte "Senha do sistema antigo" na segunda linha ("Login realizado": só ela; falha: "{Motivo} · Senha do sistema antigo · {Cadastro}"). `credential: 'account'` é aceito pelo *type guard* e não aparece.
 - **PR2-4.** A chave `["dashboard", "first_access"]` já está na raiz `["dashboard"]` do `refreshAfterMemberWrite`; a `usePasswordReset` a invalida no sucesso. A barra usa `min-w-1` (4 px) com a largura exata; o texto usa a porcentagem para baixo.
@@ -365,7 +365,8 @@ Paralelo: 4 junto com 3 depois da migration 2 pronta na stack; 5 começa com a 3
 | RN-14, risco 1 | `e3_volume.psql`: 20 mil credenciais, `dashboard_first_access` 9,8 ms; carga 62 ms por credencial (cerca de 960 por minuto numa conexão) | PR 1 verde |
 | DA-1, DA-4, RN-06, RN-13 | Vitest do contrato da `sign-in`; `sign-in.edge.test.mjs` (23); `timing.mjs` (casos i e j a menos de 5 ms da referência) | PR 1 verde |
 | RN-02, RN-04, RN-05 | Playwright `login-legado.spec.ts` (Ana pelo celular com máscara, Bruno pelo CPF até a troca, Hugo com 72 letras) | PR 1 verde |
-
 | RN-13, RN-14, UX-01 a UX-10 | Vitest `first-access.test.ts`, `auth-events.test.ts` (rótulos e *type guard*) e `Dashboard.test.tsx` (seção: ordem, singular, sem permissão, zero, 42501, carga, atualização, erro); Playwright `primeiro-acesso.spec.ts` (6: carga, ordem e texto, axe nos dois temas, larguras, exclusão e restauração, Pedro sem consulta, Auditoria) | PR 2 verde |
+
+PR 2: Vitest 2724 (190 arquivos), tsc e build verdes, lint só com os 3 erros antigos; Playwright inteiro 567 passaram, 8 pulados, 2 falhas já conhecidas (UX-19 de `excluidos-membros`, axe de `sign-in`).
 
 PR 1: pgTAP inteiro (65 arquivos) verde; Vitest 2533, tsc e build verdes, lint só com os 3 erros antigos; Playwright inteiro 454 passaram, 2 falhas já conhecidas (UX-19 de `excluidos-membros`, axe de `sign-in`).
