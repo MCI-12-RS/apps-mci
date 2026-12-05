@@ -1,6 +1,7 @@
 // Apoio dos testes de QA da carga (E4 PR 2): MySQL de teste em Docker (porta própria), cópia,
-// carga, reset e consultas na stack local. Só roda contra a stack local (pista B, 58322).
+// carga, reset e consultas na stack local. Só roda contra a stack local (pista B, 58322, ou A com LANE=a).
 // Variáveis: PG_PORT (58322), QA_MYSQL_PORT (53307), QA_MYSQL_CONTAINER (mci-dm-qa-mysql),
+// QA_STACK (project_id da stack, mci-b), QA_API_PORT (58321),
 // QA_CONFIG (arquivo de configuração de teste; criado pelo run-qa.sh).
 import { spawnSync, spawn } from 'node:child_process';
 import { resolve, dirname } from 'node:path';
@@ -17,6 +18,7 @@ if (!CONFIG) throw new Error('QA_CONFIG não definido (use test/qa/run-qa.sh)');
 const pgo = postgresOptions(loadConfig(CONFIG).values);
 if (!pgo.describe.local) throw new Error('QA só roda contra a stack local');
 export const PG_PORT = pgo.describe.port;
+export const STACK = process.env.QA_STACK ?? 'mci-b';
 
 export async function pg() { return connectPostgres(pgo.options); }
 export async function q(sql, params) {
@@ -131,12 +133,12 @@ export async function integrity() {
   return r;
 }
 
-// --- JWT local (stack da pista B) --------------------------------------------------------------
+// --- JWT local (stack da pista) ----------------------------------------------------------------
 import { execFileSync } from 'node:child_process';
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 let secret;
 export function jwt(claims) {
-  secret ??= execFileSync('docker', ['exec', 'supabase_auth_mci-b', 'printenv', 'GOTRUE_JWT_SECRET'], { encoding: 'utf8' }).trim();
+  secret ??= execFileSync('docker', ['exec', `supabase_auth_${STACK}`, 'printenv', 'GOTRUE_JWT_SECRET'], { encoding: 'utf8' }).trim();
   const h = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ iss: 'supabase-demo', exp: 4102444800, ...claims })}`;
   return `${h}.${createHmac('sha256', secret).update(h).digest('base64url')}`;
 }

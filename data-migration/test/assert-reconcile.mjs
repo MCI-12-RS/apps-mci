@@ -152,7 +152,11 @@ try {
     for (const c of ['counts', 'offering_month', 'ranking_g12', 'cells_by_gender', 'admins', 'load_run', 'load_after_copy']) {
       assert.equal(by[c].status, 'ok', c);
     }
-    assert.equal(by.sample_member.items.length, 20);
+    // As amostras ficam fora de `checks` (e do código de evidência, PR5-17), em `samples`.
+    assert.equal(by.sample_member, undefined, 'amostra fora das verificações');
+    assert.equal(r.samples.sample_member.length, 20);
+    // Até 10 células e 10 relatórios (a massa tem menos células carregadas).
+    for (const k of ['sample_cell', 'sample_report']) assert.ok(r.samples[k].length >= 1 && r.samples[k].length <= 10, k);
     console.log(`ok: reconciliação limpa (${r.summary.expected} esperadas, ${r.summary.attention} de atenção)`);
   } else if (mode === 'expect-injected') {
     const { r, by } = report(arg);

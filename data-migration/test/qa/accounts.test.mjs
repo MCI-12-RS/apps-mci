@@ -13,7 +13,7 @@ import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { legacy, load, resetDest, fingerprint, q, pg, M, ADMINS, ROOT, CONFIG, PG_PORT } from './harness.mjs';
+import { legacy, load, resetDest, fingerprint, q, pg, M, ADMINS, ROOT, CONFIG, PG_PORT, STACK } from './harness.mjs';
 
 const LANE = process.env.QA_LANE_DIR ?? '/home/user/apps-mci/.worktrees/mci-connect-b';
 const API = `http://127.0.0.1:${process.env.QA_API_PORT ?? 58321}`;
@@ -492,8 +492,8 @@ describe('Configuração, --dry-run, saída e vazamento', () => {
     for (const s of forbidden) assert.ok(!blob.includes(s), `vazou na saída ou no relatório: ${s.slice(0, 6)}…`);
     // Relatórios (arquivos) com permissão 0600.
     for (const f of readdirSync(OUT)) assert.equal(statSyncMode(join(OUT, f)), '600');
-    // Logs dos contêineres da pista B e do runtime de funções durante a execução.
-    const logs = ['supabase_db_mci-b', 'supabase_auth_mci-b', 'supabase_kong_mci-b', 'supabase_rest_mci-b', 'supabase_edge_runtime_mci-b']
+    // Logs dos contêineres da pista e do runtime de funções durante a execução.
+    const logs = ['db', 'auth', 'kong', 'rest', 'edge_runtime'].map((c) => `supabase_${c}_${STACK}`)
       .map((n) => spawnSync('docker', ['logs', '--since', since, n], { encoding: 'utf8', maxBuffer: 1 << 28 }))
       .map((r) => `${r.stdout}${r.stderr}`).join('\n');
     for (const s of [SECRET, ...Object.values(PW), ...Object.values(PW).map(md5)]) assert.ok(!logs.includes(s), `vazou nos logs: ${s.slice(0, 6)}…`);

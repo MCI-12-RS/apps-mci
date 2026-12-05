@@ -509,7 +509,9 @@ async function main() {
       seed, credentials: cred.text,
     };
     writeFileSync(`${stem}.md`, renderMarkdown({ header, checks, summary, evidence, legacyUrl }), { mode: 0o600 });
-    writeFileSync(`${stem}.json`, `${JSON.stringify({ evidence, summary, header, ...evidencePayload }, null, 2)}\n`, { mode: 0o600 });
+    // As amostras da conferência manual vão no arquivo (fora do código de evidência), pelo Id do legado.
+    const samples = Object.fromEntries(checks.filter((c) => c.type === 'sample').map((c) => [c.code, c.items.map((i) => i.lid ?? i.ref)]));
+    writeFileSync(`${stem}.json`, `${JSON.stringify({ evidence, summary, header, ...evidencePayload, samples }, null, 2)}\n`, { mode: 0o600 });
     log(`Relatório em ${stem}.md (e .json)`);
   } else {
     log('Nenhum arquivo foi gravado (--dry-run).');

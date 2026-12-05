@@ -228,7 +228,9 @@ describe('Motivo esperado: só vale se a carga o listou para aquele Id', () => {
   test('o motivo da carga listado para outro Id não explica a diferença do Id errado (CPF válido apagado no 15)', async () => {
     const { v } = await inject(() => sql(`UPDATE public.members SET cpf = NULL WHERE legacy_id = 15`));
     flags(v, 'member_field', [15]);
-    assert.match(v.unexpected('member_field').find((x) => x.lid === 15).note, /não listado na carga/);
+    // PR5-8: o CPF do 15 é válido no legado, então `member_cpf_dropped` nem chega a ser candidato (a causa
+    // não existe no legado): inesperada sem motivo. O "não listado na carga" é conferido no caso 14 → 15.
+    assert.equal(v.unexpected('member_field').find((x) => x.lid === 15).note, null);
     assert.ok(v.expected('member_field').includes('14:member_cpf_dropped'), 'o do 14 continua esperado');
   });
   test('o motivo do 14 removido da lista da carga: a diferença dele passa a ser inesperada', async () => {
@@ -240,6 +242,7 @@ describe('Motivo esperado: só vale se a carga o listou para aquele Id', () => {
     const { v } = await inject(() => sql(`UPDATE legacy._load_runs SET lists = jsonb_set(lists, '{member_cpf_dropped}', '[15]')
         WHERE id = (SELECT max(id) FROM legacy._load_runs)`, { replica: false }));
     flags(v, 'member_field', [14]);
+    assert.match(v.unexpected('member_field').find((x) => x.lid === 14).note, /não listado na carga: member_cpf_dropped/);
   });
   test('duplicata: o motivo é aceito por estar na lista, mesmo com a carga ficando com o MAIOR Id (o 17 mantém o e-mail, o 16 perde)', async () => {
     // A carga deveria manter o e-mail no 16 (menor Id) e anular no 17. Aqui o destino faz o contrário e a
