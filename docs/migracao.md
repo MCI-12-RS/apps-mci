@@ -56,7 +56,7 @@ Documento vivo do plano para sair do legado (`g12app-net`, .NET + MySQL) e ir pa
 | 0. Decisões | ✅ | Já |
 | 1. Preparação | ✅ 14 de 14 | Já |
 | 2. Paridade | ✅ 16 de 16 (2026-12-04) | E1.01 concluído |
-| 3. Contas e senhas | ⬜ | E1.04 concluído |
+| 3. Contas e senhas | 🔄 (iniciada em 2026-12-05) | E1.04 concluído |
 | 4. Ferramentas de migração | 🔄 2 de 9 | Já (E1.01 concluído; o E1.10 não será feito) |
 | 5. Ensaios | ⬜ | Fases 2, 3 e 4 concluídas |
 | 6. Cutover | ⬜ | E5.05 (go/no-go) |
@@ -217,7 +217,7 @@ Cada passo vira um spec em `docs/specs/` e segue o fluxo do time de agentes: PO 
 - [ ] 🔄 **E3.01** Tabela `private.legacy_credentials` · 6.3 · _backend_
 - [ ] 🔄 **E3.02** Conferência do MD5 legado na função `sign-in`, com política de senha e `must_change_password` · 6.3 · depende de E1.04 e E3.01 · _backend_
 - [ ] 🔄 **E3.03** Testes do login legado com contas de teste: senha com acento, conta só com celular, senha fora da política · _qa_
-  - Spec: [`specs/e3-login-legado.md`](specs/e3-login-legado.md). E3.01 a E3.03 no PR 1 (banco e `sign-in`), em produção (2026-11-27, mci-connect#60, "Deploy: banco" do `aeb1d3e`, com a `sign-in` republicada; resposta da `sign-in` conferida). Falta o login de uma conta comum em produção, pelo usuário. PR 2 (front: textos da Auditoria e o card "Primeiro acesso") depois do PR 1 em produção.
+  - Spec: [`specs/e3-login-legado.md`](specs/e3-login-legado.md). E3.01 a E3.03 no PR 1 (banco e `sign-in`), em produção (2026-11-27, mci-connect#60, "Deploy: banco" do `aeb1d3e`, com a `sign-in` republicada; resposta da `sign-in` conferida). Falta o login de uma conta comum em produção, pelo usuário. PR 2 (front: textos da Auditoria e o card "Primeiro acesso") 🔄 iniciado em 2026-12-05, pista B, no Dashboard do E2.14.
 - [ ] **E3.04** Lista de quem será Administrador e Líder revisada pela liderança, com pelo menos 2 administradores · 6.5, 6.6 · _liderança_. Regra decidida em 2026-11-27 (G12 Líder, os demais Membro; RN-18 do E3); faltam os nomes dos Administradores e se os pastores entram como Administrador
 - [ ] **E3.05** Texto de comunicação aos usuários aprovado · 6.7 · _liderança + product-owner_
 

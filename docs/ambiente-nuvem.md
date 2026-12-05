@@ -39,22 +39,12 @@ Notas da sessão de 2026-11-25/26, que rodou o plano numa sessão na nuvem e nã
 - Testes que dependem da hora do dia: rodar a suíte de madrugada (horário de Brasília) já pegou um pgTAP com horário fixo (`e205_03_write`, corrigido no #57). O `e211_03_submit` ainda falha só no primeiro minuto de domingo.
 - Dois agentes que usam o mesmo banco local ao mesmo tempo (ex.: capturas do `ux-designer` e a suíte do `qa`) bagunçam a massa um do outro: rode o `qa` depois da revisão de UI, ou em pistas diferentes.
 
-## Próxima sessão (handover de 2026-11-27)
-- **Em produção hoje** (promote `423ca91`, banco até a migration `20261130100100`): E2.05 inteiro (#50, #52, #55), E2.07 inteiro (#51, #56), E2.11 inteiro (#54, #57, #58) e a correção do `password-policy-cases-sync` (#53). Fase 2: **11 de 16** aceitos (faltam E2.10, E2.12, E2.13, E2.14 e o aceite geral E2.16).
-- **PRs abertos, revisados e prontos para o merge do usuário:**
-  - mci-connect#59, E2.10 PR 1 (banco: `cells_list`/`cells_list_count`, opções e nomes dos filtros, `cell_recent_reports`, `cell_identity`; migrations `20261201100000`/`…100100`). `code-reviewer` APROVADO. Publicação: merge → "Deploy: banco" (sem promote; nada no front usa ainda). **Vai antes do #60** (timestamps menores); se o #60 entrar antes, renomear as migrations do #59.
-  - mci-connect#60, E3 PR 1 (banco + `sign-in`: login com a senha do legado; migrations `20261202100000`/`…100100`). `code-reviewer` APROVADO (sem achado bloqueante nem importante; aceitou a PR1-2). Publicação: merge → "Deploy: banco" (publica a `sign-in`) → login de uma conta comum em produção para conferir. Sem promote. O rollback depois da carga do E4.08 deixa os membros do legado sem entrar: decisão do usuário.
-- **Na fila, nesta ordem:**
-  1. E2.10 PRs 2 a 5 (front: componentes, filtro Célula em Relatórios, filtros de Células, detalhe da célula), pista A, depois do #59 em produção. O PR 5 só depois do promote do PR 3 (ver a Implantação do spec). Os `RETURNS TABLE` do #59 aparecem no `types.ts` como não nulos, mas `g12_level`, `is_pastor`, `gender`, `offering` e as setas podem vir nulos.
-  2. E3 PR 2 (front: textos de Auditoria `no_password`/`legacy_weak`/"Senha do sistema antigo" e o card "Primeiro acesso"), pista B, depois do #60 em produção. O card mexe no Dashboard: não rodar junto do E2.14.
-  3. E2.12 (lista de Relatórios com filtros e atalhos; tira o ramo `save_cell_report(NULL, …)` da DA-12 do E2.11), depois do E2.10. Depois E2.13 (exportação) e E2.14 (Dashboard).
-  4. Fase 4: E4.02, E4.06 a E4.09 (a carga usa `private.add_legacy_credential`, ~62 ms por credencial, ~960/min por conexão: lotes em paralelo; funções pela RN-18 do spec E3).
-- **Com o usuário e a liderança:**
-  - Q-6 do spec E3: quem serão os Administradores (pelo menos 2) e se os pastores entram (fora da lista, o pastor fica Membro). Q-2: canal, remetente e datas da comunicação.
-  - PO-UX-1 a PO-UX-4 do card "Primeiro acesso" (posição, termo "contas", arredondamento, sumir sem aviso) e se o card some só quando não houver pendentes (D6) ou no desligamento do legado.
-  - Confirmar na revisão do #60: DA-1 (texto que o legado não calculava não conta no limite nem vai à Auditoria), DA-3 e DA-4.
-  - No E4.06, com o PO: relatório realizado do legado com tema ou oferta nulos.
-  - `npm run copy`/`npm run report` em `data-migration/` (E4.03/E4.04) na máquina do usuário; os Ids dos pastores no legado; apagar a branch `base/e205` do `mci-connect`; avisar a liderança da mudança do card "Sem Vínculo Celular"; as perguntas Q-1 a Q-6 do E2.08/E2.09; trocar as credenciais coladas na conversa de 2026-11-26.
-  - Mergear o PR do `apps-mci` com estes docs (branch `claude/upbeat-pascal-cmbq8n`).
-- **Sugestões do `code-reviewer` no #60, para o E4.08:** normalizar o MD5 do legado com `lower(trim())` antes da `add_legacy_credential` e contar no dado real quantos viriam em maiúsculo (hoje viram `unusable_md5`); garantir `private.legacy_credential_problems()` vazia antes de o card ir ao ar. Para o `qa`, opcionais: medir o p99 do sucesso legado (dois bcrypts) no `timing.mjs` e um cenário de primeira entrada × `delete_member` no `e3_concurrency.sh`.
-- **Falhas conhecidas na suíte** (sem relação com os PRs): UX-19 de `excluidos-membros` (depende da massa), axe de `sign-in` (contraste), UX-24 de `celulas-relatorios-escopo` e RN-11/UX-26 de `relatorio-celula-excluida` (intermitentes), `e211_03_submit` no primeiro minuto de domingo.
+## Próxima sessão (handover de 2026-12-05)
+- **Em produção** (promote `ff519a0`, banco com a migration do E2.14 PR 4): a fase 2 inteira (16 de 16, aceite do PO em 2026-12-04; decisões do usuário em 2026-12-05 no E2.16 do `docs/migracao.md`) e o E3 PR 1 (mci-connect#60).
+- **Fase 3 iniciada (2026-12-05):**
+  - E3 PR 2 (front: tarefas 8 a 10 do spec E3, textos da Auditoria e o card "Primeiro acesso" na casca do Dashboard do E2.14), pista B. PO-UX-1 a PO-UX-4 seguem a escolha do spec (sem resposta, vale a RN-14 f).
+  - Com o usuário: o login de uma conta comum em produção (fecha o E3.01 a E3.03). Com a liderança: Q-6 (Administradores, E3.04) e Q-2 (comunicação, E3.05).
+- **Fase 4 em paralelo:** o E4 PR 5 (`npm run reconcile`) espera os testes da rodada de correções (`test:unit`, `test:local`, `test:qa`), pista A; o PR 6 (`create-member-account`) pode ir depois do cutover.
+- **Antes do E5.01:** a dívida de testes do E2.16 (E2E e componentes da exportação, download em aparelho real, pgTAP `e214_01`/`e214_02` e `dashboard-links.spec.ts`) e os itens do `architect` no E2.16 (rótulo da busca da exportação, scripts `*_migrations.sh`, linhas órfãs de `cell_active_periods`).
+- **Na máquina do usuário:** `npm run copy`/`npm run report` em `data-migration/` (E4.03/E4.04).
+- **Falhas conhecidas na suíte:** UX-19 de `excluidos-membros` (massa), axe de `sign-in` (contraste), intermitentes do `relatorio-celula-excluida` e dos filtros de Membros em rodada longa, `e211_03_submit` no primeiro minuto de domingo.
