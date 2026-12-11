@@ -4,7 +4,8 @@
 > - Negócio escrito em 2026-11-24 pelo `product-owner`, sem regras "a confirmar". Atualizado no mesmo dia com as decisões do PO sobre as pendências PO-UX-1 a PO-UX-8 da UX, que viraram os padrões P-DSH-14 a P-DSH-21.
 > - Experiência (UX) escrita em 2026-11-24 pelo `ux-designer`. As perguntas AQ-1 a AQ-10 são do `architect`.
 > - Ficam para o usuário revisar no PR os padrões P-DSH-01 a P-DSH-21 e as perguntas Q-1 a Q-6. Nenhuma bloqueia: cada uma já tem um padrão adotado, e a T9 da UX mostra a tela em cada resposta.
-> - Solução técnica e Tarefas escritas em 2026-11-24 pelo `architect`, só como desenho. As definidas pelo architect (DA-1 a DA-6) ficam para o usuário revisar no PR. Falta só a seção Testes.
+> - Solução técnica e Tarefas escritas em 2026-11-24 pelo `architect`, só como desenho. As definidas pelo architect (DA-1 a DA-6) ficam para o usuário revisar no PR. PRs 1 a 4 em produção (mci-connect#67, #68 e #71).
+> - **Aceite do PO (2026-12-04),** com a rodada do E2.16. A dívida de testes (`e214_01`/`e214_02` e `dashboard-links.spec.ts`) está na linha do E2.16 em Progresso do `docs/migracao.md`.
 > - Usa as definições do E2.02 (acesso, escopo, título, selo e atalho), do E2.05 (data de cadastro), do E2.06 (ranking), do E2.07 (cards de membros), do E2.08 (célula ativa), do E2.09 (pendentes), do E2.10 (cards de células) e do E2.12 (cards de relatórios).
 > - O clique de cada grupo de cards só entra com a lista correspondente em produção (ver [Pontos para o `architect`](#pontos-para-o-architect)).
 >
@@ -2015,6 +2016,13 @@ Na `mci-connect`, branch `claude/e214-pr2` (commits `c92bf3e` e `6516d04`), **co
 - **Conferido:** `tsc` sem erro; `npm run build` verde, com o Recharts só no pedaço do `CellEvolutionChart`; `npm run lint` com os mesmos 3 erros e 8 avisos da `main` (shadcn e `tailwind.config.ts`), nenhum nos arquivos do passo; nenhum `orange-`, `blue-`, `pink-`, `red-`, hex, `destructive`, `ui/chart` nem `recharts` no Dashboard; nenhuma gravação usa só `invalidateQueries` para `["dashboard"]` e ninguém usa `resetQueries` (as gravações da tabela [Atualização](#atualização-rn-17) já chamam as funções do passo delas).
 - **Escritos, não rodados** (política de 2026-11-28): Vitest de `cards`, `section-state`, `links`, `return-position` e `week`; `use-dashboard.test.tsx` e `Dashboard.test.tsx` reescritos; `e2e/dashboard.spec.ts` com as duas RPCs, os títulos e os cards com zero. Ficam para a rodada final: rodar tudo isso; os testes das tarefas 7 e 10 (UX-04 a UX-06, o observador do DOM do UX-11, o axe, o `dashboard-links.spec.ts` e a igualdade da RN-13 por persona); o `e214_02` sem `skip`; a revisão de UI das tarefas 6 e 9.
 
+### Implementação do PR 4 (2026-12-04)
+Na `mci-connect`, branch `claude/e214-pr4` (commit `3b1dade`), tarefa 13, depois do promote do PR 2.
+- **Arquivos:** migration `20261207100000_e214_02_drop_cells_by_type.sql` (a guarda e o `DROP FUNCTION IF EXISTS` da [Limpeza](#limpeza-migration-2-pr-4), idempotente); `types.ts` sem o bloco `dashboard_cells_by_type`, tirado à mão (sem stack local para regerar; o resto ficou igual); pgTAP `e108_pr3` (plan 209 → 199), `e108_pr5` (129 → 128), `e201_04` (148), `e201_05` (126), `e202_01` (180), `e202_05` (107) e `e210_01` (149). Nenhum arquivo de `src/` ou `e2e/` chamava a função.
+- **pgTAP:** as asserções de privilégio, contrato e acesso da função saíram; as que provavam contagem por tipo passaram para `cells_evangelistic`, `cells_discipleship` e `cells_macrocell` do `dashboard_summary`, só com as ativas (na `e108_pr3`, P3 passa de 4/9/2 com a inativa para 9/3/2; a `lists_parity` compara com `cells` ativas sob RLS; a `e210_01` compara cada tipo com a `cells_list_count(_types, _is_active => true)`). A `e108_pr3` ganhou a asserção de que a função não existe mais.
+- **Desvio:** a `p1_before` da `e108_pr3` tinha 13 colunas e recebia `SELECT *` do `dashboard_summary`, que tem 19 desde o PR 1 (o INSERT falharia); ganhou as seis colunas no fim, e a diferença por tipo do volume sai dela.
+- **Não rodado** (política de 2026-11-28): a migration e os pgTAP. Na rodada final, conferir que a guarda passa (nenhuma função de `public`/`private` cita o nome), os `plan()` novos e os valores esperados com só as ativas; `tsc` e `npm run build` passaram.
+
 ## Tarefas
 _Seção do `architect`._
 
@@ -2083,3 +2091,6 @@ _Seção do `qa`._
 
 | RN | Testes | Resultado |
 |---|---|---|
+| RN-01 a RN-12, RN-18; DA-1, DA-2 | pgTAP `e214_01_numbers` (50): estrutura; 42501 sem "Ver Dashboard" e sem cadastro; os números de Rita, Samuel, Pedro, André, Carla e da função "Painel" com `_at` fixo; a virada da semana em UTC, Brasília e Tóquio; exclusão e restauração, inativação, cadastro sem data; o ranking, `g12_ids` (o homem primeiro) e o Total = `total_cells` do casal | passa (E2.16) |
+| RN-13, RN-18 | pgTAP `e214_02_parity` (111): cada número e cada linha do ranking igual ao total da lista que abre, para seis personas, no mesmo instante (massa relativa à semana atual) | passa (E2.16) |
+| RN-13, RN-17; UX-06 | `e2e/dashboard-links.spec.ts` (6): para Rita, Pedro, André, Diego e Ester, cada número, parte do gráfico e linha do ranking abre a lista com o mesmo total (visitantes pela soma das linhas); o zero não é link; a volta devolve a posição e o foco, com o navegador em Lisboa | passa (E2.16) |

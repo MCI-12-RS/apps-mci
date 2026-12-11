@@ -178,6 +178,7 @@ function printChecks(checks) {
       };
       show(c.unexpected, 'inesperadas');
       if (c.type === 'empty' || c.type === 'attention') show(c.items, 'itens');
+      if (c.type === 'compare') show(c.items, 'não conferidos');
       if (c.expected.length) {
         const by = new Map();
         for (const e of c.expected) { if (!by.has(e.reason)) by.set(e.reason, []); by.get(e.reason).push(e); }
@@ -384,10 +385,25 @@ async function credentialSample(client, base, sample, seed) {
     }
   }
   rows.push({ kind: 'compared', code: 'credential_hash_mismatch', data: { n: compared } });
+  // Sorteada e não conferida: o 82 só confere quem tem o cadastro no legado copiado (JOIN com
+  // legacy."Members"). Sai como atenção, com os Ids, e nunca some sem aviso.
+  if (compared !== ids.length) {
+    const { rows: missing } = await client.query(`SELECT i.lid FROM unnest($1::int[]) i(lid)
+        WHERE NOT EXISTS (SELECT 1 FROM legacy."Members" l WHERE l."Id" = i.lid) ORDER BY 1`, [ids]);
+    const listed = missing.map((r) => Number(r.lid));
+    for (const lid of listed) {
+      rows.push({ kind: 'item', code: 'credential_hash_mismatch', lid, detail: 'credencial ativa sem o cadastro no legado copiado: não conferida' });
+    }
+    if (listed.length !== ids.length - compared) {
+      rows.push({ kind: 'item', code: 'credential_hash_mismatch', lid: null, ref: 'outras',
+        detail: `${formatInt(ids.length - compared - listed.length)} sorteadas não conferidas por outro motivo` });
+    }
+  }
   const took = ((Date.now() - t) / 1000).toFixed(1);
   const text = `${all ? 'todas (go/no-go)' : `sorteio de ${formatInt(sample)}`}: ${formatInt(compared)} de ${formatInt(total)} `
     + `credenciais ativas conferidas, em ${batches.length} ${batches.length === 1 ? 'lote' : 'lotes'} de até ${CREDENTIAL_BATCH} `
-    + `(previsto ~${forecast.toFixed(0)} s; medido ${took} s)`;
+    + `(previsto ~${forecast.toFixed(0)} s; medido ${took} s)`
+    + (compared !== ids.length ? `; ${formatInt(ids.length - compared)} sorteadas não conferidas (atenção)` : '');
   return { rows, text };
 }
 
@@ -509,7 +525,9 @@ async function main() {
       seed, credentials: cred.text,
     };
     writeFileSync(`${stem}.md`, renderMarkdown({ header, checks, summary, evidence, legacyUrl }), { mode: 0o600 });
-    writeFileSync(`${stem}.json`, `${JSON.stringify({ evidence, summary, header, ...evidencePayload }, null, 2)}\n`, { mode: 0o600 });
+    // As amostras da conferência manual vão no arquivo (fora do código de evidência), pelo Id do legado.
+    const samples = Object.fromEntries(checks.filter((c) => c.type === 'sample').map((c) => [c.code, c.items.map((i) => i.lid ?? i.ref)]));
+    writeFileSync(`${stem}.json`, `${JSON.stringify({ evidence, summary, header, ...evidencePayload, samples }, null, 2)}\n`, { mode: 0o600 });
     log(`Relatório em ${stem}.md (e .json)`);
   } else {
     log('Nenhum arquivo foi gravado (--dry-run).');

@@ -1,10 +1,20 @@
 #!/usr/bin/env bash
-# QA da carga (E4 PR 2): MySQL 8.4 em Docker + stack local da pista B. Só teste, dados fictícios.
+# QA da carga (E4 PR 2): MySQL 8.4 em Docker + stack local de uma pista (padrão B). Só teste, dados fictícios.
 #   bash test/qa/run-qa.sh [arquivo.test.mjs …]
+#   LANE=a bash test/qa/run-qa.sh      # pista A (stack mci-e104-be, 57321/57322, pasta .worktrees/lane-a)
+# PG_PORT, QA_API_PORT, QA_LANE_DIR e QA_STACK, se definidas, valem sobre a pista.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-PG_PORT="${PG_PORT:-58322}"
+case "${LANE:-b}" in
+  a|A) _pg=57322 _api=57321 _dir="$ROOT/../.worktrees/lane-a" _stack=mci-e104-be ;;
+  b|B) _pg=58322 _api=58321 _dir="$ROOT/../.worktrees/mci-connect-b" _stack=mci-b ;;
+  *) echo "LANE deve ser a ou b"; exit 1 ;;
+esac
+PG_PORT="${PG_PORT:-$_pg}"
+export QA_API_PORT="${QA_API_PORT:-$_api}"
+export QA_LANE_DIR="${QA_LANE_DIR:-$(cd "$_dir" && pwd)}"
+export QA_STACK="${QA_STACK:-$_stack}"
 MYSQL_IMAGE="${MYSQL_IMAGE:-mysql:8.4}"
 MYSQL_PORT="${QA_MYSQL_PORT:-53307}"
 export QA_MYSQL_CONTAINER="mci-dm-qa-mysql"

@@ -122,8 +122,11 @@ export { randomUUID };
 // --- retrato normalizado do destino ---------------------------------------------------------------
 // Cada linha vira JSON; colunas de data/hora (`*_at`), hash e senha viram "presente ou não"; a `id` dos
 // participantes sai (é gerada). Permite comparar duas execuções feitas em momentos diferentes.
+// O número da célula do novo (`code`, `issued_code`, E2.13) também vira "presente ou não": vem de uma
+// sequência, que não volta com o ROLLBACK nem com a limpeza, e a mesma célula criada nos dois mundos do
+// oráculo recebe números diferentes.
 const NORM = (t, drop = []) => `SELECT coalesce(jsonb_agg(r ORDER BY r::text), '[]'::jsonb) AS rows FROM (
-  SELECT (SELECT jsonb_object_agg(k, CASE WHEN k ~ '(_at$|hash|password|token|^updated_at$)' THEN to_jsonb(v IS NOT NULL AND v <> 'null'::jsonb) ELSE v END)
+  SELECT (SELECT jsonb_object_agg(k, CASE WHEN k ~ '(_at$|hash|password|token|^updated_at$|^code$|^issued_code$)' THEN to_jsonb(v IS NOT NULL AND v <> 'null'::jsonb) ELSE v END)
             FROM jsonb_each(to_jsonb(x) - $1::text[]) e(k, v)) AS r FROM ${t} x) y`;
 export const SNAP_TABLES = {
   members: ['public.members', []], cells: ['public.cells', []], reports: ['public.cell_reports', []],

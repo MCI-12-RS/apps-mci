@@ -221,4 +221,16 @@ test('amostra de credenciais com zero comparados: atenção, não ok', () => {
   assert.ok(summarize(checks).attention >= 1);
   const one = classify([{ kind: 'compared', code: 'credential_hash_mismatch', data: { n: 3 } }], docSets({}));
   assert.equal(one.find((x) => x.code === 'credential_hash_mismatch').status, 'ok');
+  // Sorteada e não conferida (sem o cadastro no legado copiado): atenção, com o Id, mesmo com outras conferidas.
+  const miss = classify([{ kind: 'compared', code: 'credential_hash_mismatch', data: { n: 3 } },
+    { kind: 'item', code: 'credential_hash_mismatch', lid: 7, detail: 'não conferida' }], docSets({}));
+  const m = miss.find((x) => x.code === 'credential_hash_mismatch');
+  assert.equal(m.status, 'atencao');
+  assert.deepEqual(m.items.map((i) => i.lid), [7]);
+  assert.equal(summarize(miss).attention, 1);
+  // A diferença real continua reprovando.
+  const bad = classify([{ kind: 'compared', code: 'credential_hash_mismatch', data: { n: 3 } },
+    { kind: 'item', code: 'credential_hash_mismatch', lid: 7, detail: 'não conferida' },
+    { kind: 'diff', code: 'credential_hash_mismatch', lid: 8, detail: 'não confere' }], docSets({}));
+  assert.equal(bad.find((x) => x.code === 'credential_hash_mismatch').status, 'falha');
 });

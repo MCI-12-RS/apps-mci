@@ -13,6 +13,8 @@
 # No fim, tira a carga (só teste), apaga o schema legacy e o contêiner.
 #
 # Variáveis:
+#   LANE         pista local (a ou b, padrão b): dá os padrões de PG_PORT, AUTH_URL, LANE_DIR e PG_CONTAINER
+#                (pista A: 57322, http://127.0.0.1:57321, <raiz>/.worktrees/lane-a, supabase_db_mci-e104-be)
 #   PG_PORT      porta do Postgres da stack local (padrão 58322, pista B)
 #   MYSQL_IMAGE  imagem do MySQL (padrão mysql:8.4; mirror.gcr.io/library/mysql:8.4 se o Docker Hub limitar)
 #   MYSQL_PORT   porta local do MySQL de teste (padrão 53306)
@@ -26,7 +28,12 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
-PG_PORT="${PG_PORT:-58322}"
+case "${LANE:-b}" in
+  a|A) _pg=57322 _api=57321 _dir="$ROOT/../.worktrees/lane-a" _stack=mci-e104-be ;;
+  b|B) _pg=58322 _api=58321 _dir="$ROOT/../.worktrees/mci-connect-b" _stack=mci-b ;;
+  *) echo "LANE deve ser a ou b"; exit 1 ;;
+esac
+PG_PORT="${PG_PORT:-$_pg}"
 MYSQL_IMAGE="${MYSQL_IMAGE:-mysql:8.4}"
 MYSQL_PORT="${MYSQL_PORT:-53306}"
 CONTAINER="mci-dm-test-mysql"
@@ -34,9 +41,9 @@ WORK="$(mktemp -d)"
 CONFIG="$WORK/test.local.config"
 PASTORS="1,2,99999"
 ACCOUNTS="${ACCOUNTS:-1}"
-LANE_DIR="${LANE_DIR:-$ROOT/../.worktrees/mci-connect-b}"
-AUTH_URL="${AUTH_URL:-http://127.0.0.1:58321}"
-PG_CONTAINER="${PG_CONTAINER:-supabase_db_mci-b}"
+LANE_DIR="${LANE_DIR:-$_dir}"
+AUTH_URL="${AUTH_URL:-http://127.0.0.1:$_api}"
+PG_CONTAINER="${PG_CONTAINER:-supabase_db_$_stack}"
 if [ "$ACCOUNTS" != 0 ] && [ -z "${AUTH_SECRET_KEY:-}" ]; then
   AUTH_SECRET_KEY="$(cd "$LANE_DIR" && supabase status -o env 2>/dev/null | sed -n 's/^SECRET_KEY="\(.*\)"$/\1/p')"
   [ -n "$AUTH_SECRET_KEY" ] || { echo "Sem a chave secreta da stack local (AUTH_SECRET_KEY ou supabase status em $LANE_DIR). ACCOUNTS=0 pula as contas."; exit 1; }

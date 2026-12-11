@@ -5,7 +5,8 @@
 > - Experiência (UX) escrita em 2026-11-24 pelo `ux-designer`: telas T1 a T12, padrões P120 a P123 e critérios UX-01 a UX-20. As pendências PO-UX-1 a PO-UX-10 foram resolvidas pelo PO no mesmo dia e viraram os padrões P-EXP-23 a P-EXP-32. As perguntas AQ-1 a AQ-10 são do `architect`.
 > - Ficam para o usuário revisar no PR os padrões P-EXP-01 a P-EXP-32 e as perguntas Q-1 a Q-8. Nenhuma bloqueia: cada uma já tem um padrão adotado.
 > - Depende do E2.01, do E2.02, do E2.05, do E2.06, do E2.08, do E2.09, do E2.11 (retrato do relatório) e do E2.12 (filtros da lista de Relatórios). Entra depois do E2.12.
-> - Q-1, Q-2, Q-4 e Q-7 decididas pelo usuário em 2026-11-28. Solução técnica e Tarefas escritas pelo `architect` no mesmo dia; PR 1 (banco) implementado em `claude/e213-pr1`. Faltam o PR 2 (front) e os Testes.
+> - Q-1, Q-2, Q-4 e Q-7 decididas pelo usuário em 2026-11-28. Solução técnica e Tarefas escritas pelo `architect` no mesmo dia; PR 1 (banco) implementado em `claude/e213-pr1`. PR 2 (front) em produção em 2026-12-04 (mci-connect#70).
+> - **Aceite do PO (2026-12-04),** com a rodada do E2.16. A dívida de testes (E2E UX-01 a UX-19, componentes, aparelhos reais) e as pendências estão na linha do E2.16 em Progresso do `docs/migracao.md`.
 >
 > Slug: `e2-13-exportacao-excel` · Paridade com o legado: sim (REL-14). Regras novas:
 > - permissão própria para exportar;
@@ -1535,7 +1536,7 @@ Uma RPC, `cell_reports_export`, faz tudo numa transação: confere o portão e a
   - a ordem é: semana, tipo (`pastors`, `name`, `none`), nome do G12 por `search_normalize(...) COLLATE "C"` (como a DA-4 do E2.12), id do G12, nome do líder, id do líder, número da célula e id da célula. É estável.
 - **DT-08. Os textos dos filtros são montados no servidor** (`private.cell_report_export_labels`), porque o evento registra o que saiu do sistema (RN-11), com os nomes de agora:
   - a ordem é a dos chips: Célula (pela `cell_identity`), Líder e G12 (pela `cell_report_filter_names`, ou "Pessoa indisponível"), Tipo (na ordem pedida), Reunião e, por último, Busca;
-  - a Busca usa o texto digitado (`_search_label`, até 100 caracteres) e só aparece quando a busca vale (padrões não vazios). Esse texto vem da tela, mas os padrões aplicados também ficam no evento (`metadata.applied`);
+  - a Busca só aparece quando a busca vale (padrões não vazios). O texto digitado (`_search_label`, aparado, até 100 caracteres) vale só quando dá exatamente os padrões aplicados (`private.cell_report_export_search_patterns`, espelho de `toSearchPatterns`); senão, o texto sai dos padrões aplicados, sem os `%` e os escapes (E2.16, migration `e216_01`). Os padrões também ficam no evento (`metadata.applied`);
   - o aviso antes de gerar usa os chips da tela, e a aba "Informações" usa os textos da resposta. Os textos estão em três lugares: aqui, `filter-texts.ts` e `report-export-cases.json` (padrão do E2.04).
 - **DT-09. O evento:**
   - `INSERT` direto em `events`, feito pela RPC: `action = 'export'`, `entity = 'cell_report'`, `entity_id` e `entity_label` nulos (sem "Registro" e fora do "Ver histórico") e autor `member`;
@@ -1622,6 +1623,21 @@ Branch `claude/e213-pr1` do `mci-connect` (`aad9ac5`), tarefas 1 a 4, sem PR abe
 - **Desvios do desenho:** nenhum. O nome da RPC é `cell_reports_export`, ao lado da `cell_reports_list`.
 - **Ficou para a rodada final** (tarefa 9): o pgTAP `e213_*`, os pgTAP que conferem a ordem dos triggers de `cells` (`e208_02`, `e4_*`: entra o `zx_keep_cell_code`) e os que contam as permissões da Líder (`e202_*`; a Líder passa de 13 para 14, e o "13 permissões" do UX-15 fica desatualizado), a sincronia da `report-export-cases.json` e o volume.
 
+### Implementação do PR 2 (2026-12-04)
+Branch `claude/e213-pr2` do `mci-connect` (`8f6fe98`, sobre `b800fcf`), tarefas 5 a 8, sem PR aberto. Pela política do usuário, sem testes nem revisões (nem a de UI).
+- **Gravador (T5):** `src/lib/xlsx/workbook.ts` (puro: as partes do pacote, *inline strings*, estilos inteiro, moeda e data/hora, painel congelado, `autoFilter` com o `_xlnm._FilterDatabase`, larguras até 40, `wrapText`, primeira aba ativa) e `write.ts` (o `fflate` por `import()`, num pedaço à parte de cerca de 9 KB no build). Sem `index.ts`.
+- **Regra pura (T5):** `src/lib/cell-reports/export.ts` (`exportWeeks`, `toCellReportsExportArgs`, `exportFilterTexts`, `parseExportResponse`/`readExportRow`, `exportSheets`, `exportFileName`) e `export-texts.ts` (textos da tela e da planilha; `weekRangeText`, também usado pela Auditoria).
+- **Tela (T6):** `src/hooks/use-cell-reports-export.ts` e `src/components/cell-reports/export/` (`CellReportsExport`, `ExportDialog`, `ExportResult`), na linha do total de `CellReports.tsx`. O componente fica montado sem a permissão, para o aviso seguir aberto depois da recusa (AQ-7); só o botão e a região somem.
+- **Acesso e Funções (T7):** `REPORTS_LIST_PERMISSIONS` (a mesma lista do `MENU_RULES`), `permissionsGrantReportsList`, `canSeeReportsList`, `canExportReports` e `exportNeedsReportsList` em `access.ts`; o aviso do P121 no `RoleForm`, com o texto em `ROLE_TEXTS`.
+- **Auditoria (T8):** `src/lib/audit/export-events.ts` (por `action = 'export'`, lendo `metadata`), a segunda linha em `eventSecondLine` e "Semanas", "Filtros" e "Linhas" no `AuditEventSheet`; textos em `AUDIT_TEXTS.exportEvent`.
+- **Conferência manual**, sem arquivo de teste: os casos de semanas da `report-export-cases.json` batem com o `exportWeeks`; uma planilha de três linhas abriu no openpyxl e no LibreOffice, com o painel, o filtro, os formatos e "=1+1" como texto.
+- `tsc` e build verdes. O lint tem os 3 erros que já existem na `main`.
+- **Desvios do desenho:**
+  - aba "Informações" em rótulo e valor: "Gerada por" | nome, "Gerada em" | "24/11/2026 às 21:00 (horário de Brasília)"; o rótulo de "Filtros" e o de "Situação" só na primeira das linhas deles; a frase "A planilha tem só o que {Nome} vê no sistema." na coluna do valor, sem rótulo;
+  - o `Skeleton` do total na primeira carga vale para todos, e não só para quem exporta;
+  - o "Baixar planilha" da AQ-4 não foi feito: depende da conferência nos aparelhos.
+- **Ficou para a rodada final** (tarefa 9): o Vitest (gravador, `export.ts`, sincronia da `report-export-cases.json` com o `exportWeeks` e dos textos com `filter-texts.ts`), os E2E UX-01 a UX-19, a revisão de UI do passo, os aparelhos reais (AQ-4, UX-14) e o volume.
+
 ## Tarefas
 _Seção do `architect`. Política do usuário (2026-11-28): até o fim da fase 2, sem testes nem revisões. A tarefa 9 é da rodada final._
 
@@ -1644,3 +1660,18 @@ _Seção do `qa`._
 
 | RN | Testes | Resultado |
 |---|---|---|
+| RN-01 (permissão, lista de Relatórios, Líder sim e Membro não) | pgTAP `e213_01_export` (1, 2); `e202_05_roles`; Vitest `RoleUx`, `permissions`, `roles`; E2E `portao-senha` UX-32 (14) | passa |
+| RN-03 (semanas, 13 semanas, recusas) | pgTAP `e213_02_cases` (gerado da `report-export-cases.json`); `e213_01_export` (2); Vitest `export.test.ts`, `report-export-cases-sync` | passa |
+| RN-04, RN-05, RN-08, RN-10 (escopo, situação, ordem, excluídos) | pgTAP `e213_01_export` (3), por Rita, Pedro, Carla e Lia com o relógio fixo | passa |
+| RN-06, RN-12 (colunas e dados por situação) | pgTAP `e213_01_export` (3); Vitest `export.test.ts` (`exportRowCells`) | passa |
+| RN-07 (filtros sobre as duas partes) | pgTAP `e213_01_export` (3): Reunião, Tipo, Líder, G12, Célula, busca, Período | passa |
+| RN-09 (planilha, fórmulas como texto, abas) | Vitest `xlsx.test.ts` (zip lido, XML bem formado, `=1+1` inline) e `export.test.ts` | passa |
+| RN-11, RN-13 (evento, sem linhas sem evento, tudo ou nada) | pgTAP `e213_01_export` (4) | passa |
+| RN-14, RN-15 (número da célula, trigger, legado) | pgTAP `e213_01_export` (5); `e208_02_cell_rules` (ordem dos BEFORE) | passa |
+| Volume (13 semanas, igreja toda) | `supabase/tests/volume/e213_volume.psql`: 18.716 linhas em 0,83 s (meta 5 s), G12 8.673 em 0,41 s | passa |
+| E2E UX-01, 02, 04, 05, 08 a 14, 16, 17, 19 | `e2e/e213-exportacao.spec.ts` (13 testes; o arquivo baixado é lido pelo `fflate`; UX-14 em emulação de Android) | passa (E2.16) |
+| UX-01, 03, 04, 05, 07, 08, 10 a 13, 17 (componente) | Vitest `CellReportsExport.test.tsx` (20 testes, rede simulada) | passa (E2.16) |
+| RN-11 (busca do evento conferida com os padrões, E2.16) | pgTAP `e213_02_cases` (`search_patterns` e `search_labels` da `report-export-cases.json`), `e213_01_export` (3); Vitest `report-export-cases-sync` | passa |
+| Não automatizados | UX-06 (leitor de tela), UX-14 em aparelhos reais (AQ-4), UX-15 (já no `RoleUx`), UX-18 (axe e contraste), UX-14 no WebKit (não instalado) | pendente |
+
+Rodada final da fase 2 (2026-12-04): Vitest 190 arquivos, 2.700+ testes; pgTAP 73 arquivos, 6.081 testes; Playwright 560 de 571 (8 puladas, 3 falhas: UX-13 e UX-19 de `excluidos-membros`, axe de `sign-in`).
