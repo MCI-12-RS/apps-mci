@@ -171,7 +171,7 @@ Cada agente começa sem o histórico da conversa e só sabe o que quem o chamou 
 - **Vínculo celular**: se o membro é líder, timóteo ou anfitrião de alguma célula, ou se participou de um relatório recente.
 - **Consolidação**: feature futura (ver [Features futuras](#features-futuras-não-existem-em-nenhum-dos-dois)). ⚠️ No código do legado, "consolidation" (`MemberDataConsolidationRequested`, `ChildrenMembersComputed`, `/api/operation/member-consolidation`) quer dizer **recalcular campos computados** e não tem relação com o ministério de consolidação.
 - **Escola**: um curso da Escada do Sucesso (ex.: Universidade da Vida, Capacitação Destino), com uma lista de aulas e, opcionalmente, outras escolas como pré-requisito. Feature futura, ver [`docs/specs/escolas.md`](docs/specs/escolas.md).
-- **Turma**: uma edição de uma escola, com período, professores, material e alunos (membros matriculados). A situação de cada aluno é Em andamento, Aprovado ou Reprovado.
+- **Turma**: uma edição de uma escola, com período, professores, material e alunos (membros, ou potenciais membros vindos de uma inscrição em Eventos). A situação de cada aluno é Em andamento, Aprovado ou Reprovado.
 - **Aula**: cada encontro de uma turma. A turma copia a lista de aulas da escola quando é criada, e cada aula pode ter uma data.
 - **Chamada**: a presença dos alunos numa aula: Presente, Ausente (com ou sem justificativa) ou Reposição, que conta como presença. É informativa, porque a aprovação é manual.
 - **Certificação**: o registro de que o membro concluiu uma escola, exibido como "Escolas concluídas" no cadastro. Há no máximo uma por membro e escola. Ela nasce da aprovação numa turma ou é concedida manualmente (carga histórica).
@@ -574,9 +574,12 @@ Quando alguém visita uma reunião **na igreja** (não numa célula), os dados d
 - Hoje os visitantes de célula são só nomes livres em `cell_reports.visitors`. Avalie se eles devem virar registros consolidados.
 - Quem consolida, quais são as etapas e como é o acompanhamento ainda não está definido. Pergunte antes de modelar.
 
+### Eventos
+Spec em [`docs/specs/eventos.md`](docs/specs/eventos.md) (Negócio e UX fechados em 2026-12-05; solução técnica e tarefas escritas, com 15 dúvidas do architect para o usuário), com as regras e as decisões `D-EVT-`. A implementação só começa depois da fase 7. Em resumo: item "Eventos" abaixo de Dashboard (rota `/church-events`; a Auditoria continua em `/events`); três eventos pré-definidos (Universidade da Vida, Meu Encontro com Jesus, Capacitação Destino) e eventos criados por quem tem `manage_events` (função semeada "Criador de eventos" = Líder + essa permissão); inscrição própria (revisa e salva o cadastro) ou de outra pessoa (vira potencial membro, com a marca de consolidado); pagamento comum pelo Mercado Pago (Pix e cartão, taxa somada, até 3 parcelas acima de R$ 40,00) com comprovante de número único; a inscrição alimenta as turmas das Escolas (D-EVT-2).
+
 ### Escolas
 Spec fechado em [`docs/specs/escolas.md`](docs/specs/escolas.md), com as regras `ESC-` e as decisões `D-ESC-`. A implementação só começa depois da fase 7 do `docs/migracao.md`. Em resumo:
-- A escola tem uma lista de aulas e pode exigir outras escolas como pré-requisito. A turma copia as aulas da escola e tem período, professores (membros), material em texto e alunos, que são sempre membros.
+- A escola tem uma lista de aulas e pode exigir outras escolas como pré-requisito. A turma copia as aulas da escola e tem período, professores (membros), material em texto e alunos: membros ou, desde a D-EVT-2, potenciais membros vindos de uma inscrição confirmada em Eventos.
 - A chamada de cada aula é lançada pelo gestor ou pelo professor da turma e é só informativa. A aprovação é manual e gera **uma única certificação por membro e escola**, exibida em "Escolas concluídas" no cadastro, no mesmo escopo de Membros.
 - Permissão nova `manage_schools` ("Gerenciar escolas"), que vale para a igreja toda. As escritas são só por RPC, e a exclusão é lógica.
 

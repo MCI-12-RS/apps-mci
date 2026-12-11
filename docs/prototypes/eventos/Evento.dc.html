@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Página do evento</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#0f172a}
+a{color:#1e3a8a}a:hover{color:#172554}
+.serif{font-family:'Playfair Display',Georgia,serif}
+</style>
+</helmet>
+<div style="width: 390px; height: 1500px; box-sizing: border-box; background: #f4f5f8; display: flex; flex-direction: column">
+  <div style="height: 56px; background: #101a33; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 16px">
+    <span class="serif" style="font-size: 18px">MCI Connect</span>
+    <button aria-label="Abrir menu" style="width: 44px; height: 44px; background: none; border: 0; color: #fff"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <div style="padding: 12px 16px 0"><a href="Main.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; text-decoration: none; font-weight: 500"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voltar para Eventos</a></div>
+  <div style="margin: 4px 16px 0; aspect-ratio: 16/9; border-radius: 12px; background: #1f4d3a; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; box-sizing: border-box">
+    <div style="font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #cde7d9">Escada do Sucesso</div>
+    <div class="serif" style="font-size: 24px">Universidade da Vida</div>
+  </div>
+  <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; gap: 12px; align-items: center">
+      <div style="width: 56px; height: 56px; border-radius: 12px; background: #1f4d3a; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700" aria-hidden="true">UV</div>
+      <h1 class="serif" style="margin: 0; font-size: 28px; line-height: 1.15">Universidade da Vida</h1>
+    </div>
+    <p style="margin: 0; color: #334155; line-height: 1.55; font-size: 15px">O primeiro passo da Escada do Sucesso: 10 aulas sobre a vida cristã, a cura interior e o propósito de Deus. Ao concluir, você segue para o Encontro e a Capacitação Destino.</p>
+    <button style="align-self: flex-start; background: none; border: 0; padding: 0; min-height: 32px; color: #1e3a8a; font: inherit; font-weight: 600">Ler mais</button>
+
+    <h2 style="margin: 8px 0 0; font-size: 18px">Turmas com inscrição aberta</h2>
+
+    <section aria-label="Turma de março" style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; border-top: 4px solid #1f4d3a">
+      <div style="display: flex; justify-content: space-between; gap: 8px; align-items: center">
+        <div style="font-weight: 700; font-size: 16px">Turma de março</div>
+        <span style="display: inline-flex; gap: 4px; align-items: center; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #dcfce7; color: #14532d">Aberta</span>
+      </div>
+      <dl style="margin: 0; display: grid; grid-template-columns: 96px 1fr; row-gap: 6px; font-size: 14px">
+        <dt style="color: #475569">Início</dt><dd style="margin: 0">14/03/2027, 19:30</dd>
+        <dt style="color: #475569">Local</dt><dd style="margin: 0">Templo sede, sala 3</dd>
+        <dt style="color: #475569">Público</dt><dd style="margin: 0">Igreja e Convidados</dd>
+        <dt style="color: #475569">Valor</dt><dd style="margin: 0; font-weight: 600">R$ 50,00</dd>
+        <dt style="color: #475569">Vagas</dt><dd style="margin: 0">18 de 60</dd>
+        <dt style="color: #475569">Inscrições</dt><dd style="margin: 0">até 12/03/2027</dd>
+      </dl>
+      <a href="MinhaInscricao.dc.html" style="height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #1e2f5c; color: #fff; text-decoration: none; font-weight: 600">Minha inscrição</a>
+      <a href="OutraPessoa.dc.html" style="height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; text-decoration: none; font-weight: 500">Outra pessoa</a>
+    </section>
+
+    <section aria-label="Turma de homens" style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; gap: 8px; align-items: center">
+        <div style="font-weight: 700; font-size: 16px">Turma de homens (sábado)</div>
+        <span style="font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #dcfce7; color: #14532d">Aberta</span>
+      </div>
+      <div style="font-size: 14px; color: #334155">20/03/2027, 08:00 · Homens · R$ 50,00 · 7 vagas</div>
+      <button disabled style="height: 44px; border-radius: 8px; border: 0; background: #cbd5e1; color: #334155; font: inherit; font-weight: 600">Minha inscrição</button>
+      <p style="margin: 0; display: flex; gap: 6px; font-size: 14px; color: #7c2d12"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Esta inscrição é só para homens.</p>
+      <a href="OutraPessoa.dc.html" style="height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid #cbd5e1; color: #0f172a; text-decoration: none; font-weight: 500">Outra pessoa</a>
+    </section>
+
+    <section aria-label="Turma de abril" style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; gap: 8px; align-items: center">
+        <div style="font-weight: 700; font-size: 16px">Turma de abril</div>
+        <span style="display: inline-flex; gap: 4px; align-items: center; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #dcfce7; color: #14532d"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Inscrição confirmada</span>
+      </div>
+      <div style="font-size: 14px; color: #334155">10/04/2027, 19:30 · Igreja · R$ 50,00</div>
+      <a href="Comprovante.dc.html" style="height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid #cbd5e1; color: #0f172a; text-decoration: none; font-weight: 500">Ver comprovante</a>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
